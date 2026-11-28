@@ -204,9 +204,6 @@ export default function Nav() {
                   <div className="reports-menu-grid">
                     <div className="report-menu-group">
                       <div className="report-menu-title">Intake</div>
-                      <Link href="/reports" onClick={(e) => closeMobileAndDropdown(e.currentTarget)}>
-                        Reports Overview
-                      </Link>
                       <Link href="/overnight/review" onClick={(e) => closeMobileAndDropdown(e.currentTarget)}>
                         Needs Tag
                       </Link>
@@ -256,6 +253,9 @@ export default function Nav() {
                     {canManageSettings ? (
                       <div className="report-menu-group">
                         <div className="report-menu-title">Owner</div>
+                        <Link href="/reports" onClick={(e) => closeMobileAndDropdown(e.currentTarget)}>
+                          Reports Overview
+                        </Link>
                         <Link href="/reports/balances" onClick={(e) => closeMobileAndDropdown(e.currentTarget)}>
                           Balances
                         </Link>
