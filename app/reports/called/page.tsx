@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { searchJobs, patchJob } from '@/lib/api';
 import { PICKUP_SORT_COLUMNS, sortPickupRows, processingPaymentLabel, type PickupSortKey } from '@/lib/pickupQueueSort';
-import { formatDisplayDateTime } from '@/lib/dateFormat';
+import { formatDisplayDateTime, shopDate } from '@/lib/dateFormat';
 
 export const dynamic = 'force-dynamic';
 
@@ -387,7 +387,7 @@ export default function CalledPickupQueue() {
       readyUnpaidTotal: readyUnpaid.reduce((sum, row) => sum + row.totalDue, 0),
       pickedUpTodayCount: pickedUpRows.filter((row) => {
         if (!row.pickedUpAt) return false;
-        return row.pickedUpAt.slice(0, 10) === new Date().toISOString().slice(0, 10);
+        return shopDate(row.pickedUpAt) === shopDate();
       }).length,
     };
   }, [rows]);

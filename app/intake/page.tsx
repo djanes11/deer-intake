@@ -1,4 +1,5 @@
 'use client';
+import { shopDate, formatDisplayDateTime } from '@/lib/dateFormat';
 
 import TagCorrection from '@/app/components/TagCorrection';
 import SpecialtyQuantityFields from '@/app/components/SpecialtyQuantityFields';
@@ -296,11 +297,7 @@ function snapshotJob(j: Job) {
   };
 }
 
-const todayISO = () => {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 10);
-};
+const todayISO = () => shopDate();
 
 // ---- Input standardization helpers ----
 const digitsOnly = (s: string) => String(s || '').replace(/\D+/g, '');
@@ -1417,7 +1414,7 @@ useEffect(() => {
           style={{ marginBottom: 12, padding: 12, display: 'grid', gap: 6, color: '#334155' }}
         >
           <div style={{ fontWeight: 800 }}>
-            {lastSavedAt ? `Last successful save: ${new Date(lastSavedAt).toLocaleString()}` : 'This intake has not been saved yet.'}
+            {lastSavedAt ? `Last successful save: ${formatDisplayDateTime(lastSavedAt)}` : 'This intake has not been saved yet.'}
           </div>
           {!lastSavedAt ? (
             <div style={{ fontSize: 13 }}>
@@ -1452,7 +1449,7 @@ useEffect(() => {
             className="app-surface-light"
             style={{ marginBottom: 12, padding: 14, display: 'grid', gap: 10, color: '#0f172a', border: '1px solid #bbf7d0', background: '#f0fdf4' }}
           >
-            <div style={{ fontWeight: 900 }}>Saved for tag {lastSavedTag} at {new Date(lastSavedAt).toLocaleTimeString()}.</div>
+            <div style={{ fontWeight: 900 }}>Saved for tag {lastSavedTag} at {formatDisplayDateTime(lastSavedAt)}.</div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button
                 className="btn secondaryBtn"

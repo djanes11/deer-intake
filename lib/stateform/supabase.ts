@@ -1,3 +1,4 @@
+import { shopDate } from '@/lib/dateFormat';
 import 'server-only';
 
 import { createClient } from '@supabase/supabase-js';
@@ -114,7 +115,7 @@ async function buildContext(processorInput?: ProcessorContext | null) {
     processorCity: addr.city,
     processorZip: addr.zip,
     processorPhone: digitsOnly(phone).slice(-10),
-    currentYear: String(new Date().getFullYear()),
+    currentYear: shopDate().slice(0, 4),
   };
 }
 

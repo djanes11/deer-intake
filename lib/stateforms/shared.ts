@@ -1,9 +1,9 @@
+import { shopDate, shopSeasonStart, SHOP_TIME_ZONE } from '@/lib/dateFormat';
 import fs from 'fs';
 import path from 'path';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 const FONT_SIZE = 9;
-const SHOP_TIME_ZONE = 'America/New_York';
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -30,25 +30,18 @@ export function formatDateMMDDYY(v: any) {
   }).format(d);
 }
 
-export function currentSeasonStart() {
-  const now = new Date();
-  const year = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
-  return `${year}-07-01`;
-}
+export function currentSeasonStart() { return shopSeasonStart(); }
 
-export function currentMonthStart() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-}
+export function currentMonthStart() { return shopDate().slice(0, 7) + '-01'; }
 
 export function nextMonthStart() {
-  const now = new Date();
-  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-01`;
+  const [year, month] = shopDate().split('-').map(Number);
+  return `${month === 12 ? year + 1 : year}-${String(month === 12 ? 1 : month + 1).padStart(2, '0')}-01`;
 }
 
 export function currentMonthLabel() {
   return new Intl.DateTimeFormat('en-US', {
+    timeZone: SHOP_TIME_ZONE,
     month: 'long',
     year: 'numeric',
   }).format(new Date());

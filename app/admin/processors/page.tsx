@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { formatDisplayDate, formatDisplayDateTime } from '@/lib/dateFormat';
+import { formatDisplayDate as displayDate, formatDisplayDateTime, shopDate } from '@/lib/dateFormat';
 import { tokenHeader } from '@/lib/api';
 
 type ProcessorRow = {
@@ -103,6 +103,8 @@ const EMPTY_CREATE_FORM: CreateProcessorForm = {
   billingNotes: '',
 };
 
+// Lifecycle date inputs are stored as UTC calendar dates by the admin API.
+const formatDisplayDate = (v?: string | null) => displayDate(dateInputValue(v));
 function dateInputValue(v?: string | null) {
   return v ? String(v).slice(0, 10) : '';
 }
@@ -919,10 +921,10 @@ export default function AdminProcessorsPage() {
               </div>
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button className="btn secondary" type="button" onClick={() => updateSelectedRow({ setupCompletedAt: dateInputValue(new Date().toISOString()) })}>
+                <button className="btn secondary" type="button" onClick={() => updateSelectedRow({ setupCompletedAt: shopDate() })}>
                   Mark Setup Complete
                 </button>
-                <button className="btn secondary" type="button" onClick={() => updateSelectedRow({ goLiveAt: dateInputValue(new Date().toISOString()) })}>
+                <button className="btn secondary" type="button" onClick={() => updateSelectedRow({ goLiveAt: shopDate() })}>
                   Mark Go Live
                 </button>
               </div>

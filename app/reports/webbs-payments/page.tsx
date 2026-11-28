@@ -1,4 +1,5 @@
 'use client';
+import { formatDisplayDate } from '@/lib/dateFormat';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -31,12 +32,7 @@ function money(value: number) {
   return `$${(Number(value) || 0).toFixed(2)}`;
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return '-';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value).slice(0, 10) || '-';
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
-}
+function formatDate(value?: string | null) { return formatDisplayDate(value); }
 
 function methodLabel(method: PaymentMethod) {
   if (method === 'card') return 'Card / Square';

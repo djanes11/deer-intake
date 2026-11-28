@@ -1,5 +1,6 @@
 // app/(public)/overnight/page.tsx
 'use client';
+import { shopDate } from '@/lib/dateFormat';
 
 import { normalizePublicIntakeName, publicIntakeNameError } from '@/lib/publicIntakeName';
 import { publicOrderPayment } from '@/lib/publicOrderPayment';
@@ -173,11 +174,7 @@ type Job = {
 
 /* ---------------- Helpers ---------------- */
 
-const todayISO = () => {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 10);
-};
+const todayISO = () => shopDate();
 
 const toInt = (val: any) => {
   const n = parseInt(String(val ?? '').replace(/[^0-9]/g, ''), 10);

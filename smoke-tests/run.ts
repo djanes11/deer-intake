@@ -1,4 +1,5 @@
 import { run as runNeedsTagQueue } from './needs-tag-queue.test.ts';
+import { run as runDatesDashboard } from './dates-dashboard.test.ts';
 import { run as runPublicOrderPayment } from './public-order-payment.test.ts';
 import { run as runSmallLabelPrinting } from './small-label-printing.test.ts';
 import { run as runSmallLabelControls } from './small-label-controls.test.ts';
@@ -20,6 +21,7 @@ import { run as runTagCorrection } from './tag-correction.test.ts';
 import { run as runCheckinEmail } from './checkin-email.test.ts';
 
 const suites = [
+  ['shop dates and dashboard counts', runDatesDashboard],
   ['public prices and payments', runPublicOrderPayment],
   ['small label printing', runSmallLabelPrinting],
   ['small label controls', runSmallLabelControls],

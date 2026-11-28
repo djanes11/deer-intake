@@ -1,4 +1,5 @@
 'use client';
+import { SHOP_TIME_ZONE } from '@/lib/dateFormat';
 
 import { specialtyMeatLbs } from '@/lib/specialtyYield';
 import React, { useMemo, useState } from 'react';
@@ -183,7 +184,7 @@ function inventoryReasonLabel(reason: string) {
 function refreshTimeText(value: string) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString([], { timeZone: SHOP_TIME_ZONE, hour: 'numeric', minute: '2-digit', second: '2-digit' });
 }
 
 function mergeInventoryEntries(incoming: InventoryEntry[], current: InventoryEntry[]) {

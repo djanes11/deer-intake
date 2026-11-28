@@ -1,3 +1,4 @@
+import { shopDate } from '@/lib/dateFormat';
 import { normalizePublicIntakeName, publicIntakeNameError } from '@/lib/publicIntakeName';
 // app/api/public-drop/route.ts
 import { NextRequest } from 'next/server';
@@ -192,7 +193,7 @@ export async function POST(req: NextRequest) {
             notes: notes || '',
             requiresTag: true,
             status: rawJob.status,
-            dropoff: rawJob.dropoff || new Date().toISOString().slice(0, 10),
+            dropoff: rawJob.dropoff || shopDate(),
             publicToken,
           },
           { processorContext: processor }

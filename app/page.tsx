@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
 import { getPublicSiteSettings, normalizeProcessorFeatures } from '@/lib/siteSettings';
+import DashboardRefresh from '@/app/components/DashboardRefresh';
 import { getDashboardSummary } from '@/lib/jobsSupabase';
 import { getStaffIdentity, getStaffProcessorContext } from '@/lib/staffContext';
 import { filterVisibleAddOnItems, formatProcessTypePrice } from '@/lib/processorCatalog';
@@ -1076,13 +1077,13 @@ function StaffHome({
         { label: 'Print Queue', href: '/reports/print-queue', detail: 'Print intake sheets and labels that still need paper', accent: '#c88a3d' },
       ];
   const queueHighlights = [
-    { label: 'Needs Tags', value: dashboard?.pendingTags ?? 0, hint: 'Public intake drop-offs waiting on staff tag assignment', href: '/overnight/review' },
-    { label: 'Needs Contact', value: (dashboard as any)?.needsContact ?? 0, hint: 'Ready meat, capes, or specialty without a confirmed customer contact', href: '/reports/contact-watch' },
-    { label: 'Cape Watch', value: (dashboard as any)?.capeReadyWatch ?? 0, hint: 'Finished or called capes still waiting on pickup', href: '/reports/cape-watch' },
-    { label: 'Open Specialty', value: dashboard?.specialtyOpen ?? 0, hint: 'Specialty orders not fully picked up yet', href: '/reports/specialty' },
-    { label: 'Print Queue', value: dashboard?.printQueue ?? 0, hint: 'Sheets marked for printing or reprinting', href: '/reports/print-queue' },
-    { label: 'Ready to Call', value: dashboard?.calledQueue ?? 0, hint: 'Phone-call customers ready for contact or pickup follow-up', href: '/reports/calls' },
-    { label: 'SMS Failures', value: (dashboard as any)?.notificationFailures7d ?? 0, hint: 'Text sends that failed in the last 7 days', href: '/reports/notifications' },
+    { label: 'Needs Tags', value: dashboard?.pendingTags ?? '—', hint: 'Public intake drop-offs waiting on staff tag assignment', href: '/overnight/review' },
+    { label: 'Needs Contact', value: (dashboard as any)?.needsContact ?? '—', hint: 'Ready meat, capes, or specialty without a confirmed customer contact', href: '/reports/contact-watch' },
+    { label: 'Cape Watch', value: (dashboard as any)?.capeReadyWatch ?? '—', hint: 'Finished or called capes still waiting on pickup', href: '/reports/cape-watch' },
+    { label: 'Open Specialty', value: dashboard?.specialtyOpen ?? '—', hint: 'Specialty orders not fully picked up yet', href: '/reports/specialty' },
+    { label: 'Print Queue', value: dashboard?.printQueue ?? '—', hint: 'Sheets marked for printing or reprinting', href: '/reports/print-queue' },
+    { label: 'Called / Awaiting Pickup', value: dashboard?.calledQueue ?? '—', hint: 'Orders marked called with a pickup still outstanding', href: '/reports/called' },
+    { label: 'SMS Failures', value: (dashboard as any)?.notificationFailures7d ?? '—', hint: 'Text sends that failed in the last 7 days', href: '/reports/notifications' },
   ];
   const shell: React.CSSProperties = {
     maxWidth: 1100,
@@ -1217,6 +1218,8 @@ function StaffHome({
   return (
     <>
     <main className="watermark staff-dashboard-shell" style={shell}>
+      <DashboardRefresh />
+      {!dashboard ? <p role="alert">Dashboard counts could not be loaded. Refresh to try again.</p> : null}
       <div style={header}>
         <div style={headerTop} className="staff-dashboard-header-top">
           <div>
@@ -1442,12 +1445,13 @@ function StaffHome({
 
       <div style={statsGrid} className="staff-dashboard-stats-grid">
         {[
-          { label: 'Today Drop-Offs', value: dashboard?.todayDropoffs ?? 0, href: '/search' },
-          { label: 'State Form - Season PDF', value: dashboard?.seasonEntries ?? 0, href: '/reports/state-form' },
+          { label: 'Today Drop-Offs', value: dashboard?.todayDropoffs ?? '—', href: '/search' },
+          { label: 'State Form - Season PDF', value: dashboard?.seasonEntries ?? '—', href: '/reports/state-form' },
         ].map((item) => (
           <Link key={item.label} href={item.href} style={linkStyle}>
             <div className="staff-dashboard-stat-card" style={{ ...card, padding: 14 }}>
               <div style={mini}>{item.label}</div>
+              {item.label === 'Today Drop-Offs' ? <div style={{ fontSize: 12 }}>By drop-off date · Eastern Time</div> : null}
               <div style={{ fontSize: 30, fontWeight: 950, marginTop: 6 }}>{item.value}</div>
             </div>
           </Link>
@@ -1463,12 +1467,12 @@ function StaffHome({
           </div>
           <div style={ownerGrid} className="staff-dashboard-owner-grid">
             {[
-              { label: 'Ready for Pickup', value: dashboard?.readyForPickup ?? 0 },
-              { label: 'Unpaid Processing', value: dashboard?.unpaidProcessing ?? 0 },
-              { label: 'Unpaid Specialty', value: dashboard?.unpaidSpecialty ?? 0 },
-              { label: 'Intakes (Last 7 Days)', value: dashboard?.recentIntakes7d ?? 0 },
-              { label: 'Open Balance', value: fmtMoney(((dashboard as any)?.openProcessingAmount ?? 0) + ((dashboard as any)?.openSpecialtyAmount ?? 0)) },
-              { label: 'Ready & Unpaid', value: fmtMoney((dashboard as any)?.readyUnpaidAmount ?? 0) },
+              { label: 'Ready for Pickup', value: dashboard?.readyForPickup ?? '—' },
+              { label: 'Unpaid Processing', value: dashboard?.unpaidProcessing ?? '—' },
+              { label: 'Unpaid Specialty', value: dashboard?.unpaidSpecialty ?? '—' },
+              { label: 'Intakes (Last 7 Days)', value: dashboard?.recentIntakes7d ?? '—' },
+              { label: 'Open Balance', value: dashboard ? fmtMoney(dashboard.openProcessingAmount + dashboard.openSpecialtyAmount) : '—' },
+              { label: 'Ready & Unpaid', value: dashboard ? fmtMoney(dashboard.readyUnpaidAmount) : '—' },
             ].map((item) => (
               <div
                 className="staff-dashboard-owner-card"
@@ -1491,9 +1495,9 @@ function StaffHome({
               { label: 'Avg Ready Hold Time', value: fmtDays((dashboard as any)?.avgReadyAgeDays) },
               { label: 'Oldest Ready Deer', value: fmtDays((dashboard as any)?.oldestReadyDays) },
               { label: 'Oldest Cape Watch', value: fmtDays((dashboard as any)?.oldestCapeDays) },
-              { label: 'Ready 3+ Days', value: (dashboard as any)?.readyHeld3d ?? 0 },
-              { label: 'Ready 7+ Days', value: (dashboard as any)?.readyHeld7d ?? 0 },
-              { label: 'Capes 7+ Days', value: (dashboard as any)?.capeHeld7d ?? 0 },
+              { label: 'Ready 3+ Days', value: (dashboard as any)?.readyHeld3d ?? '—' },
+              { label: 'Ready 7+ Days', value: (dashboard as any)?.readyHeld7d ?? '—' },
+              { label: 'Capes 7+ Days', value: (dashboard as any)?.capeHeld7d ?? '—' },
             ].map((item) => (
               <div
                 className="staff-dashboard-owner-card"

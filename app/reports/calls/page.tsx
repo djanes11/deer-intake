@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Job } from '@/lib/api';
 import { searchJobs, getJob, markCalled, logCallSimple, patchJob } from '@/lib/api';
-import { formatDisplayDateTime } from '@/lib/dateFormat';
+import { formatDisplayDateTime, shopDate } from '@/lib/dateFormat';
 
 export const dynamic = 'force-dynamic';
 
@@ -406,9 +406,7 @@ export default function CallReportPage() {
     const note = (notes[key] || '').trim();
     if (!note) return;
 
-    const now = new Date();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
+    const [, mm, dd] = shopDate().split('-');
     const line = `${note} — ${mm}/${dd}`;
 
     const existing = String((selected as any).callNotes || '');

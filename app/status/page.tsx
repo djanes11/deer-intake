@@ -1,4 +1,5 @@
 'use client';
+import { formatDisplayDate, formatDisplayDateTime, shopDate } from '@/lib/dateFormat';
 
 import { publicOrderPayment } from '@/lib/publicOrderPayment';
 
@@ -157,39 +158,9 @@ function money(n?: number) {
   return typeof n === 'number' ? `$${n.toFixed(2)}` : '-';
 }
 
-function formatDateTime(value?: string) {
-  if (!value) return '';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString([], {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
+function formatDateTime(value?: string) { return value ? formatDisplayDateTime(value) : ''; }
 
-function formatDateOnly(value?: string) {
-  if (!value) return 'Drop-off date not listed';
-  const parts = String(value).slice(0, 10).split('-');
-  if (parts.length === 3) {
-    const [year, month, day] = parts.map((part) => Number(part));
-    if (year && month && day) {
-      return new Date(year, month - 1, day).toLocaleDateString([], {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      });
-    }
-  }
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return 'Drop-off date not listed';
-  return d.toLocaleDateString([], {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
+function formatDateOnly(value?: string) { return value ? formatDisplayDate(value) : 'Drop-off date not listed'; }
 
 function normalizeName(n?: string) {
   return (n || '').trim().replace(/[^a-zA-Z'\-\s]/g, ' ').replace(/\s+/g, ' ');
@@ -278,7 +249,7 @@ function customerSummary(summaries: TrackSummary[]) {
 }
 
 function todaysHours(hours: ReadonlyArray<{ label: string; value: string }>) {
-  const day = new Date().getDay();
+  const day = new Date(shopDate() + 'T12:00:00Z').getUTCDay();
   const weekdayNames = [
     ['sun', 'sunday'],
     ['mon', 'monday'],
@@ -1322,7 +1293,7 @@ function PickupPanel({
 
       {lastUpdatedAt ? (
         <div style={{ fontSize: 12, opacity: 0.78 }}>
-          {statusUpdatedAt ? `Status last updated: ${formatDateTime(statusUpdatedAt)}` : `Checked at: ${new Date(lastUpdatedAt).toLocaleTimeString()}`}
+          {statusUpdatedAt ? `Status last updated: ${formatDateTime(statusUpdatedAt)}` : `Checked at: ${formatDisplayDateTime(new Date(lastUpdatedAt).toISOString())}`}
         </div>
       ) : null}
 

@@ -1,4 +1,6 @@
-import { savedMoney } from './publicOrderPayment';
+import { shopDate, shopSeasonStart, shopDayStartIso, formatDisplayDateTime } from '@/lib/dateFormat';
+import { dashboardRows } from '@/lib/dashboardRows';
+import { savedMoney, publicOrderPayment } from './publicOrderPayment';
 import { sendCheckinEmailOnce } from '@/lib/checkinEmailDelivery';
 import { specialtyQuantityError } from '@/lib/specialtyYield';
 // lib/jobsSupabase.ts
@@ -1642,12 +1644,7 @@ function appendStampedLine(existing: string | null | undefined, line: string) {
 }
 
 function stampLine(prefix: string, notes: string) {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const ts = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`;
-  return `[${ts} | ${prefix}] ${notes}`;
+  return `[${formatDisplayDateTime(nowIso())} | ${prefix}] ${notes}`;
 }
 
 /* ---------------- mapping ---------------- */
@@ -3609,11 +3606,7 @@ export async function lookupCustomerByName(name: string, opts: { processorContex
   };
 }
 
-function currentSeasonStartIso() {
-  const now = new Date();
-  const year = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
-  return `${year}-07-01`;
-}
+function currentSeasonStartIso() { return shopSeasonStart(); }
 
 function diffHours(a: any, b: any) {
   const start = new Date(String(a || ''));
@@ -3667,6 +3660,7 @@ function trackNeedsContact(row: any, track: 'meat' | 'cape' | 'specialty' | 'web
 export async function getDashboardSummary() {
   const supabaseServer = getSupabaseServer();
   const processor = await getDefaultProcessorContext();
+  const today = shopDate();
   const failureWindowIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const seasonStartIso = currentSeasonStartIso();
 
@@ -3679,8 +3673,6 @@ export async function getDashboardSummary() {
     specialtyOpenRes,
     ownerRowsRes,
     recentIntakesRes,
-    unpaidProcessingRes,
-    unpaidSpecialtyRes,
     notificationFailuresRes,
   ] = await Promise.all([
     withProcessorFilter(
@@ -3708,7 +3700,7 @@ export async function getDashboardSummary() {
         .from('jobs')
         .select('id', { count: 'exact', head: true })
         .is('pending_deleted_at', null)
-        .or(`dropoff_date.gte.${seasonStartIso},and(dropoff_date.is.null,created_at.gte.${seasonStartIso}T00:00:00.000Z)`),
+        .or(`dropoff_date.gte.${seasonStartIso},and(dropoff_date.is.null,created_at.gte.${shopDayStartIso(seasonStartIso)})`),
       processor.id
     ),
     withProcessorFilter(
@@ -3716,18 +3708,17 @@ export async function getDashboardSummary() {
         .from('jobs')
         .select('id', { count: 'exact', head: true })
         .is('pending_deleted_at', null)
-        .eq('dropoff_date', new Date().toISOString().slice(0, 10)),
+        .eq('dropoff_date', today),
       processor.id
     ),
-    withProcessorFilter(
+    dashboardRows(() => withProcessorFilter(
       supabaseServer
         .from('jobs')
         .select('id,status,caping_status,webbs_status,picked_up_processing,picked_up_cape,picked_up_webbs')
         .is('pending_deleted_at', null)
-        .or('status.eq.Called,caping_status.eq.Called,webbs_status.eq.Called')
-        .limit(1000),
+        .or('status.eq.Called,caping_status.eq.Called,webbs_status.eq.Called'),
       processor.id
-    ),
+    )),
     withProcessorFilter(
       supabaseServer
         .from('jobs')
@@ -3737,39 +3728,19 @@ export async function getDashboardSummary() {
         .or('specialty_status.is.null,specialty_status.neq.Picked Up'),
       processor.id
     ),
-    withProcessorFilter(
+    dashboardRows(() => withProcessorFilter(
       supabaseServer
         .from('jobs')
         .select('id,status,caping_status,webbs_status,specialty_status,picked_up_processing,picked_up_processing_at,picked_up_cape,picked_up_webbs,specialty_products,processing_started_at,processing_finished_at,price_processing,price_specialty,paid_processing,paid_specialty,amount_paid_processing,amount_paid_specialty,finished_email_sent_at,meat_finished_sms_sent_at,cape_finished_email_sent_at,cape_finished_sms_sent_at,specialty_finished_email_sent_at,specialty_finished_sms_sent_at,webbs_delivered_email_sent_at,webbs_delivered_sms_sent_at,last_call_at,pref_email,pref_sms,pref_call,sms_consent,process_type,process_type_requires_cape,dropoff_date,created_at,updated_at')
-        .is('pending_deleted_at', null)
-        .limit(2000),
+        .is('pending_deleted_at', null),
       processor.id
-    ),
+    )),
     withProcessorFilter(
       supabaseServer
         .from('jobs')
         .select('id', { count: 'exact', head: true })
         .is('pending_deleted_at', null)
         .gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()),
-      processor.id
-    ),
-    withProcessorFilter(
-      supabaseServer
-        .from('jobs')
-        .select('id', { count: 'exact', head: true })
-        .eq('paid_processing', false)
-        .is('pending_deleted_at', null)
-        .neq('status', 'Picked Up'),
-      processor.id
-    ),
-    withProcessorFilter(
-      supabaseServer
-        .from('jobs')
-        .select('id', { count: 'exact', head: true })
-        .eq('specialty_products', true)
-        .eq('paid_specialty', false)
-        .is('pending_deleted_at', null)
-        .or('specialty_status.is.null,specialty_status.neq.Picked Up'),
       processor.id
     ),
     withProcessorFilter(
@@ -3809,10 +3780,10 @@ export async function getDashboardSummary() {
   }).length;
 
   const readyForPickup = ownerRows.filter((r: any) => {
-    const meatInQueue = meatReady(r.status) && !r.picked_up_processing;
-    const capeInQueue = capeReady(r.caping_status) && !r.picked_up_cape;
-    const webbsInQueue = webbsReady(r.webbs_status) && !r.picked_up_webbs;
-    const specialtyInQueue = !!r.specialty_products && specialtyReady(r.specialty_status);
+    const meatInQueue = (meatReady(r.status) || isCalled(r.status)) && !r.picked_up_processing;
+    const capeInQueue = (capeReady(r.caping_status) || isCalled(r.caping_status)) && !r.picked_up_cape;
+    const webbsInQueue = (webbsReady(r.webbs_status) || isCalled(r.webbs_status)) && !r.picked_up_webbs;
+    const specialtyInQueue = !!r.specialty_products && (specialtyReady(r.specialty_status) || isCalled(r.specialty_status));
     return meatInQueue || capeInQueue || webbsInQueue || specialtyInQueue;
   }).length;
 
@@ -3827,7 +3798,7 @@ export async function getDashboardSummary() {
     !r.picked_up_cape &&
     (r.caping_status || r.process_type_requires_cape)
   );
-  const capeReadyRows = capeWatchRows.filter((r: any) => capeReady(r.caping_status) || isCalled(r.caping_status));
+  const capeReadyRows = capeWatchRows.filter((r: any) => (capeReady(r.caping_status) || isCalled(r.caping_status)) || isCalled(r.caping_status));
   const capeReadyAges = capeReadyRows
     .map((r: any) => firstDateValue(r.cape_finished_email_sent_at, r.cape_finished_sms_sent_at, r.last_call_at, r.updated_at, r.dropoff_date, r.created_at))
     .map((value: string | null) => diffDays(value, nowIso()))
@@ -3836,39 +3807,22 @@ export async function getDashboardSummary() {
   const capeHeld7d = capeReadyAges.filter((value) => value >= 7).length;
   const oldestCapeDays = capeReadyAges.length ? Math.max(...capeReadyAges) : null;
 
-  const openProcessingAmount = ownerRows.reduce((sum: number, r: any) => {
-    const price = Number(r.price_processing ?? 0) || 0;
-    const paid = Number(r.amount_paid_processing ?? 0) || 0;
-    return sum + Math.max(0, price - paid);
-  }, 0);
-
-  const openSpecialtyAmount = ownerRows.reduce((sum: number, r: any) => {
-    if (!r.specialty_products) return sum;
-    const price = Number(r.price_specialty ?? 0) || 0;
-    const paid = Number(r.amount_paid_specialty ?? 0) || 0;
-    return sum + Math.max(0, price - paid);
-  }, 0);
-
-  const readyUnpaidRows = ownerRows.filter((r: any) => {
-    const meatReadyUnpaid = meatReady(r.status) && !r.picked_up_processing && !r.paid_processing;
-    const specialtyReadyUnpaid = !!r.specialty_products && specialtyReady(r.specialty_status) && !r.paid_specialty;
-    return meatReadyUnpaid || specialtyReadyUnpaid;
-  });
-
-  const readyUnpaidAmount = readyUnpaidRows.reduce((sum: number, r: any) => {
-    const meatOwed = Math.max(0, (Number(r.price_processing ?? 0) || 0) - (Number(r.amount_paid_processing ?? 0) || 0));
-    const specialtyOwed = !!r.specialty_products
-      ? Math.max(0, (Number(r.price_specialty ?? 0) || 0) - (Number(r.amount_paid_specialty ?? 0) || 0))
-      : 0;
-    return sum + meatOwed + specialtyOwed;
-  }, 0);
+  const balances = ownerRows.map((row: any) => ({ row, payment: publicOrderPayment(row) }));
+  const openProcessingAmount = balances.reduce((sum: number, { payment }: any) => sum + (payment.owedProcessing ?? 0), 0);
+  const openSpecialtyAmount = balances.reduce((sum: number, { payment }: any) => sum + (payment.owedSpecialty ?? 0), 0);
+  const readyUnpaidRows = balances.filter(({ row: r, payment: p }: any) =>
+    ((meatReady(r.status) || isCalled(r.status)) && !r.picked_up_processing && p.owedProcessing > 0) ||
+    ((specialtyReady(r.specialty_status) || isCalled(r.specialty_status)) && p.owedSpecialty > 0));
+  const readyUnpaidAmount = readyUnpaidRows.reduce((sum: number, { row: r, payment: p }: any) => sum
+    + ((meatReady(r.status) || isCalled(r.status)) && !r.picked_up_processing ? p.owedProcessing ?? 0 : 0)
+    + ((specialtyReady(r.specialty_status) || isCalled(r.specialty_status)) ? p.owedSpecialty ?? 0 : 0), 0);
 
   const processingDurations = ownerRows
     .map((r: any) => diffHours(r.processing_started_at, r.processing_finished_at))
     .filter((v: number | null): v is number => typeof v === 'number');
 
   const readyAges = ownerRows
-    .filter((r: any) => meatReady(r.status) && !r.picked_up_processing && r.processing_finished_at)
+    .filter((r: any) => (meatReady(r.status) || isCalled(r.status)) && !r.picked_up_processing && r.processing_finished_at)
     .map((r: any) => diffDays(r.processing_finished_at, nowIso()))
     .filter((v: number | null): v is number => typeof v === 'number');
 
@@ -3904,8 +3858,8 @@ export async function getDashboardSummary() {
     capeHeld7d,
     oldestCapeDays,
     recentIntakes7d: countOrThrow('recentIntakes7d', recentIntakesRes),
-    unpaidProcessing: countOrThrow('unpaidProcessing', unpaidProcessingRes),
-    unpaidSpecialty: countOrThrow('unpaidSpecialty', unpaidSpecialtyRes),
+    unpaidProcessing: balances.filter(({ payment }: any) => payment.owedProcessing > 0).length,
+    unpaidSpecialty: balances.filter(({ payment }: any) => payment.owedSpecialty > 0).length,
     notificationFailures7d: countOrThrow('notificationFailures7d', notificationFailuresRes),
     openProcessingAmount,
     openSpecialtyAmount,
