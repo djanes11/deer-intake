@@ -1,0 +1,13 @@
+.page{max-width:1200px;margin:24px auto;padding:0 16px 40px;color:#152a25}
+.header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;color:var(--text,#152a25);margin-bottom:18px}
+.header h1{margin:0;font-size:30px}.header p{margin:6px 0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.card{display:block;background:#fff;border:1px solid #cddbd4;border-radius:12px;padding:16px;color:#173d30;text-decoration:none}
+.card strong{display:block;font-size:32px;margin-top:8px}.card:hover{background:#eef6ef}
+.panel{color-scheme:light;background:#fff;border:1px solid #cddbd4;border-radius:12px;padding:18px;margin-bottom:18px}
+.panel h2{font-size:20px;margin:0 0 12px}.muted{font-size:13px;color:#52645b;line-height:1.5}
+.filters,.links{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.filters label{display:grid;gap:5px;font-size:13px;font-weight:600}.filters input,.filters select,.filters button,.links a{padding:9px 12px;border:1px solid #a6bdb0;border-radius:7px;background:#fff;color:#173d30;font:inherit}.filters button{background:#173d30;color:#fff;cursor:pointer}.links a{text-decoration:none}.scroll{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.table th{background:#edf4ef;font-size:12px;color:#365347}.table th,.table td{padding:10px 12px;border-bottom:1px solid #e1e9e4;vertical-align:top}.table a{color:#16623e;font-weight:700;text-decoration:underline}.table td small{display:block;font-size:12px;color:#52645b;margin-top:4px}.number{text-align:right;white-space:nowrap}.error{padding:20px;background:#fff3df;border:1px solid #cb9846;border-radius:12px;color:#663b0c}
+.filters select{min-width:0;width:100%;box-sizing:border-box}.recordsScroll{max-height:600px;overflow:auto}.recordsTable{min-width:760px}.recordsTable th{position:sticky;top:0}.recordsTable th:first-child{min-width:180px}
+.panel h2{color:#152a25}.table{background:#fff}.table td{background:#fff;color:#152a25}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:0 10px 24px}.panel{padding:12px}.table th,.table td{padding:9px 8px}.card{padding:12px}.filters label{flex:1;min-width:130px}.filters input{min-width:0;width:100%;box-sizing:border-box}}

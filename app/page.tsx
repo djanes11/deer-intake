@@ -1445,7 +1445,7 @@ function StaffHome({
 
       <div style={statsGrid} className="staff-dashboard-stats-grid">
         {[
-          { label: 'Today Drop-Offs', value: dashboard?.todayDropoffs ?? '—', href: '/search' },
+          { label: 'Today Drop-Offs', value: dashboard?.todayDropoffs ?? '—', href: '/reports?period=today&view=dropoffs#records' },
           { label: 'State Form - Season PDF', value: dashboard?.seasonEntries ?? '—', href: '/reports/state-form' },
         ].map((item) => (
           <Link key={item.label} href={item.href} style={linkStyle}>
