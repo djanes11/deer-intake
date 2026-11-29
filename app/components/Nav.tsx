@@ -253,6 +253,9 @@ export default function Nav() {
                     {canManageSettings ? (
                       <div className="report-menu-group">
                         <div className="report-menu-title">Owner</div>
+                        <Link href="/reports/ready-pickup" onClick={(e) => closeMobileAndDropdown(e.currentTarget)}>
+                          Ready for Pickup / Reminders
+                        </Link>
                         <Link href="/reports" onClick={(e) => closeMobileAndDropdown(e.currentTarget)}>
                           Reports Overview
                         </Link>
