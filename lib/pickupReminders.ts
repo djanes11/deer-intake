@@ -66,7 +66,7 @@ export function groupPickupReminders(rows: Record<string, any>[]): PickupGroup[]
 }
 export function pickupReminderMessage(group: PickupGroup, business: string, contactPhone: string) {
   const items = group.items.map(item => `Tag ${item.tag}: ${item.tracks.map(track => pickupTrackNames[track]).join(', ')}`).join('; ');
-  return `${business}: Pickup reminder for ${group.customer}. Ready for pickup: ${items}. Please arrange pickup during shop hours.${contactPhone ? ` Questions? Call ${contactPhone}.` : ''}`;
+  return `${business}: Pickup reminder for ${group.customer}. Ready for pickup: ${items}. Please arrange pickup within the next 48 hours during shop hours. Please disregard this reminder if you have already picked up.${contactPhone ? ` Questions? Call ${contactPhone}.` : ''}`;
 }
 
 export type PickupPreview = Omit<PickupGroup, 'identity'> & {
