@@ -2060,7 +2060,7 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
 /* === KILL THE PHANTOM PAGE: print-only hard stop === */
 @media print {
   /* Preserve the barcode's SVG positioning, including its clear end margins. */
-  *:not(.thermalLabel svg *), *::before, *::after {
+  *:not(.thermalLabel svg *):not(.printsheet svg[data-barcode] *), *::before, *::after {
     transform: none !important;
   }
   /* 1) Eliminate filters anywhere that could force an extra sheet */
@@ -2533,12 +2533,14 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
   }
 
   .printsheet [data-barcode-wrap] {
-    height: 20px !important;
-    overflow: hidden !important;
+    height: 40px !important;
+    overflow: visible !important;
   }
 
   .printsheet [data-barcode] {
-    height: 19px !important;
+    display: block;
+    width: 100% !important;
+    height: 40px !important;
   }
 
   .printsheet .tagText {

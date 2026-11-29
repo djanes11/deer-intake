@@ -407,7 +407,10 @@ const showSmsConsent = smsEnabled && truthy('Pref SMS','prefSMS');
         nodes.forEach((el) => {
           try {
             while (el.firstChild) el.removeChild(el.firstChild);
-            JsBarcode(el, tagKey, { format: 'CODE128', displayValue: false, height: 22, margin: 0 });
+            JsBarcode(el, tagKey, { format: 'CODE128', displayValue: false, width: 2, height: 40, margin: 0, marginLeft: 20, marginRight: 20 });
+            // Fit the entire symbol, including its quiet zones, inside the tag cell.
+            // Keep the bars tall when the longer tag scales down horizontally.
+            el.setAttribute('preserveAspectRatio', 'none');
           } catch {}
         });
       } catch {}
