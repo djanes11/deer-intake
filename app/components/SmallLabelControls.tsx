@@ -36,7 +36,7 @@ export default function SmallLabelControls({ job, disabled = false, saveFirst = 
     try {
       await authorize();
       const settings = readSmallLabelSettings();
-      if (!settings.printer) throw new Error('Open Help → Printer Setup and select this computer’s Twin Turbo and small-label roll first.');
+      if (!(mode === 'crate' ? settings.cratePrinter || settings.printer : settings.printer)) throw new Error('Open Help → Printer Setup and select a printer first. Antler tags require the normal Twin Turbo; crate labels can use the temporary 550.');
       const displayed = smallLabelData(job || {});
       buildSmallLabelSet(displayed, 2);
       const result = await getJob(displayed.tag);

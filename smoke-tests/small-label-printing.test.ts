@@ -35,6 +35,25 @@ export async function run() {
   assert.throws(() => buildSmallLabelSet({ ...data, customer: '' }, 2));
   assert.throws(() => buildSmallLabelSet(data, 20 as 2));
   assert.equal(isProtectedStaffPath('/staff/label-printing', true), true);
+  // A temporary crate printer must not alter the saved Twin Turbo or roll.
+  for (const temporary of [true, false]) {
+    let sent = 0;
+    const expected = temporary ? 'Catch-up printer' : 'Twin';
+    const sdk: SmallLabelFramework = {
+      init: cb => cb(),
+      getPrintersAsync: async () => [
+        { name: 'Catch-up printer', modelName: 'DYMO LabelWriter 550', isConnected: true, isLocal: true, isTwinTurbo: false },
+        { name: 'Twin', isConnected: !temporary, isLocal: true, isTwinTurbo: true },
+      ],
+      renderLabelAsync: async (_xml, _params, printer) => { assert.equal(printer, expected); return 'png'; },
+      createLabelWriterPrintParamsXml: params => { assert.equal('twinTurboRoll' in params, !temporary); if (!temporary) assert.equal(params.twinTurboRoll, 'Right'); return ''; },
+      printLabelAsync: async printer => { assert.equal(printer, expected); sent++; },
+    };
+    const settings = { printer: 'Twin', roll: 'Right' as const, packages: 2 as const, cratePrinter: temporary ? 'Catch-up printer' : '' };
+    assert.equal(await sendSmallLabelSet(sdk, settings, buildSmallLabelSet(data, 2).slice(1), async () => {}), 2);
+    assert.equal(sent, 2);
+    assert.equal(settings.printer, 'Twin'); assert.equal(settings.roll, 'Right');
+  }
   for (const scenario of ['ok', 'render-failure', 'print-failure', 'disconnected', 'unauthorized', 'expired-mid-set']) {
     const calls: string[] = [];
     let sends = 0, checks = 0;

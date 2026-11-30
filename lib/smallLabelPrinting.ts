@@ -1,9 +1,9 @@
 import { smallLabelTemplate } from '@/lib/smallLabelTemplate';
 
 export type SmallLabelData = { customer: string; tag: string; phone: string };
-export type SmallLabelSettings = { printer: string; roll: 'Left' | 'Right'; packages: 2 | 3 };
+export type SmallLabelSettings = { printer: string; roll: 'Left' | 'Right'; packages: 2 | 3; cratePrinter?: string };
 export type SmallLabel = { heading: 'MEAT TAG' | 'CRATE LABEL'; data: SmallLabelData };
-export type LabelPrinter = { name: string; isConnected: boolean; isLocal: boolean; isTwinTurbo: boolean };
+export type LabelPrinter = { name: string; modelName?: string; isConnected: boolean; isLocal: boolean; isTwinTurbo: boolean };
 export type SmallLabelFramework = {
   init(callback: () => void): void;
   getPrintersAsync(): PromiseLike<LabelPrinter[]>;
@@ -17,7 +17,7 @@ export const defaultSmallLabelSettings: SmallLabelSettings = { printer: '', roll
 export function readSmallLabelSettings(): SmallLabelSettings {
   try {
     const value = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-    return { printer: String(value.printer || ''), roll: value.roll === 'Right' ? 'Right' : 'Left', packages: value.packages === 3 ? 3 : 2 };
+    return { printer: String(value.printer || ''), roll: value.roll === 'Right' ? 'Right' : 'Left', packages: value.packages === 3 ? 3 : 2, ...(value.cratePrinter ? { cratePrinter: String(value.cratePrinter) } : {}) };
   } catch { return { ...defaultSmallLabelSettings }; }
 }
 export function saveSmallLabelSettings(settings: SmallLabelSettings) {
@@ -127,17 +127,19 @@ export function connectSmallLabelPrinter(): Promise<SmallLabelFramework> {
 }
 export async function smallLabelPrinters(sdk: SmallLabelFramework) {
   const printers = await withLabelTimeout(sdk.getPrintersAsync(), 'Printer discovery timed out. Check the DYMO service on this computer.');
-  return Array.from(printers).filter(p => p.isLocal && p.isTwinTurbo && p.isConnected);
+  return Array.from(printers).filter(p => p.isLocal && p.isConnected && (p.isTwinTurbo || /\b550\b/.test(p.modelName || p.name)));
 }
 export class UncertainLabelPrintError extends Error {}
 export async function sendSmallLabelSet(sdk: SmallLabelFramework, settings: SmallLabelSettings, labels: SmallLabel[], authorize: () => Promise<void>) {
   if (!labels.length || labels.length > 4) throw new Error('Choose between 1 and 4 labels.');
   if (!['Left', 'Right'].includes(settings.roll)) throw new Error('Choose the small-label roll.');
   await authorize();
-  if (!(await smallLabelPrinters(sdk)).some(p => p.name === settings.printer)) throw new Error('The saved Twin Turbo is not connected. Check the printer setup.');
+  const printerName = settings.cratePrinter && labels.every(label => label.heading === 'CRATE LABEL') ? settings.cratePrinter : settings.printer;
+  const printer = (await smallLabelPrinters(sdk)).find(p => p.name === printerName);
+  if (!printer) throw new Error('The selected label printer is not connected. Check Printer setup.');
   const prepared = labels.map(smallLabelXml);
   // All labels must render successfully before any paper is sent.
-  for (const xml of prepared) await withLabelTimeout(sdk.renderLabelAsync(xml, '', settings.printer), 'DYMO could not preview the small label. Nothing was sent.');
+  for (const xml of prepared) await withLabelTimeout(sdk.renderLabelAsync(xml, '', printerName), 'DYMO could not preview the small label. Nothing was sent.');
   let sent = 0;
   for (let i = 0; i < prepared.length; i++) {
     try { await authorize(); }
@@ -145,9 +147,9 @@ export async function sendSmallLabelSet(sdk: SmallLabelFramework, settings: Smal
       if (sent) throw new UncertainLabelPrintError(`${sent} label request(s) were accepted before the session check failed. Remaining labels were not sent. Check the printer before continuing.`);
       throw error;
     }
-    const params = sdk.createLabelWriterPrintParamsXml({ copies: 1, twinTurboRoll: settings.roll, jobTitle: `${labels[i].heading} ${labels[i].data.tag}`, printQuality: 'Text' });
+    const params = sdk.createLabelWriterPrintParamsXml({ copies: 1, ...(printer.isTwinTurbo ? { twinTurboRoll: settings.roll } : {}), jobTitle: `${labels[i].heading} ${labels[i].data.tag}`, printQuality: 'Text' });
     try {
-      await withLabelTimeout(sdk.printLabelAsync(settings.printer, params, prepared[i], ''), 'Print response timed out.', 45000);
+      await withLabelTimeout(sdk.printLabelAsync(printerName, params, prepared[i], ''), 'Print response timed out.', 45000);
       sent++;
     } catch {
       // Never automatically retry a request that might already be in the spooler.

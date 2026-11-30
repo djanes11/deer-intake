@@ -33,7 +33,7 @@ export async function run() {
       createLabelWriterPrintParamsXml: params => { assert.equal(params.twinTurboRoll, 'Right'); assert.equal(params.printQuality, 'BarcodeAndGraphics'); assert.equal(params.copies, 1); return ''; },
       printLabelAsync: async () => { sent++; assert.equal(rendered, 1); if (scenario === 'send-error') throw Error('ambiguous'); return undefined; },
     };
-    const send = () => sendAntlerLabel(sdk, { printer: 'Twin', roll: 'Left', packages: 2 }, job, 'Shop', async () => { checks++; if (scenario === 'expired' && checks === 2) throw Error('session'); });
+    const send = () => sendAntlerLabel(sdk, { printer: 'Twin', roll: 'Left', packages: 2, cratePrinter: 'DYMO LabelWriter 550' }, job, 'Shop', async () => { checks++; if (scenario === 'expired' && checks === 2) throw Error('session'); });
     if (scenario === 'ok') await send();
     else await assert.rejects(send, scenario === 'send-error' ? UncertainLabelPrintError : Error);
     assert.equal(sent, scenario === 'ok' || scenario === 'send-error' ? 1 : 0);

@@ -48,9 +48,10 @@ export default function LabelPrintingTestPage() {
   async function findPrinters() {
     const found = await smallLabelPrinters(await connectSmallLabelPrinter());
     setPrinters(found);
-    if (!found.length) throw new Error('No connected Twin Turbo found. Check the USB connection and DYMO service on this computer.');
-    if (!found.some(p => p.name === settings.printer)) updateSettings({ printer: found[0].name });
-    setMessage('Twin Turbo found. Confirm which side holds the small labels, then print one test label.');
+    if (!found.length) throw new Error('No connected Twin Turbo or DYMO 550 found. Check the USB connection and DYMO service on this computer.');
+    const twin = found.find(p => p.isTwinTurbo);
+    if (!settings.printer && twin) updateSettings({ printer: twin.name });
+    setMessage('Printers found. Select the normal Twin Turbo or temporary crate printer, then print one sample label.');
   }
   async function loadJob() {
     // Clear any previous customer first so failed searches cannot print stale data.
@@ -86,16 +87,22 @@ export default function LabelPrintingTestPage() {
       <p className="notice">Small labels: DYMO 30336. Check one sample label after changing the printer or roll. Crate labels have blank spaces for staff to write the crate count after cutting.</p>
       <fieldset disabled={busy}>
         <legend>Printer setup — saved on this computer</legend>
-        <button type="button" onClick={() => void run(findPrinters)}>Find Twin Turbo</button>
+        <button type="button" onClick={() => void run(findPrinters)}>Find printers</button>
         <label>Printer<select value={settings.printer} onChange={event => updateSettings({ printer: event.target.value })}>
           <option value="">Select printer</option>
           {settings.printer && !printers.some(p => p.name === settings.printer) ? <option value={settings.printer}>{settings.printer} (saved; connection not checked)</option> : null}
-          {printers.map(p => <option key={p.name} value={p.name}>{p.name}</option>)}
+          {printers.filter(p => p.isTwinTurbo).map(p => <option key={p.name} value={p.name}>{p.name}</option>)}
         </select></label>
         <div className="options">
           <label>Small-label roll<select value={settings.roll} onChange={event => updateSettings({ roll: event.target.value as 'Left' | 'Right' })}><option>Left</option><option>Right</option></select></label>
         </div>
-        <button type="button" disabled={!settings.printer || uncertain} onClick={() => void run(() => print('test'))}>Print 1 sample crate label</button>
+        <label>Temporary crate printer<select value={settings.cratePrinter || ''} onChange={event => updateSettings({ cratePrinter: event.target.value })}>
+          <option value="">Use normal Twin Turbo</option>
+          {settings.cratePrinter && !printers.some(p => p.name === settings.cratePrinter) ? <option value={settings.cratePrinter}>{settings.cratePrinter} (saved; connection not checked)</option> : null}
+          {printers.filter(p => !p.isTwinTurbo).map(p => <option key={p.name} value={p.name}>{p.name}</option>)}
+        </select></label>
+        <p>This sends only crate labels to the 550 on this computer. Antler tags still use the normal Twin Turbo. When finished, select “Use normal Twin Turbo” above. The 550 needs compatible authentic DYMO 30336 labels.</p>
+        <button type="button" disabled={(!settings.printer && !settings.cratePrinter) || uncertain} onClick={() => void run(() => print('test'))}>Print 1 sample crate label</button>
       </fieldset>
       <fieldset disabled={busy}>
         <legend>Choose a deer</legend>
@@ -119,7 +126,7 @@ export default function LabelPrintingTestPage() {
         </div>
         <p className="muted">Layout preview. Actual fit and print quality must be checked on your labels.</p>
         <div className="options">
-          <button type="button" disabled={!settings.printer || uncertain} onClick={() => void run(() => print('package'))}>1 crate label only</button>
+          <button type="button" disabled={(!settings.printer && !settings.cratePrinter) || uncertain} onClick={() => void run(() => print('package'))}>1 crate label only</button>
         </div>
       </fieldset>
       <div role="status" aria-live="polite" className="notice">{busy ? 'Working…' : message || 'Ready to connect. No labels print until you choose a print button.'}</div>

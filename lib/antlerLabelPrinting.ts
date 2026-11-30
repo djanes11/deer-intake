@@ -61,7 +61,7 @@ export async function sendAntlerLabel(sdk: SmallLabelFramework, settings: SmallL
   const roll = antlerRoll(settings);
   const xml = antlerLabelXml(job, brand);
   await authorize();
-  if (!(await smallLabelPrinters(sdk)).some(p => p.name === settings.printer)) throw new Error('The saved Twin Turbo is not connected. Check Printer setup.');
+  if (!(await smallLabelPrinters(sdk)).some(p => p.name === settings.printer && p.isTwinTurbo)) throw new Error('The saved Twin Turbo is not connected. Check Printer setup.');
   await withLabelTimeout(sdk.renderLabelAsync(xml, '', settings.printer), 'Antler preview timed out. Nothing was printed.');
   await authorize();
   const params = sdk.createLabelWriterPrintParamsXml({ copies: 1, twinTurboRoll: roll, jobTitle: 'Antler tag ' + antlerData(job).tag, printQuality: 'BarcodeAndGraphics' });
