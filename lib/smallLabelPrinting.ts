@@ -85,9 +85,9 @@ export function smallLabelXml(label: SmallLabel): string {
     .replace(/<LabelObjects>[\s\S]*?<\/LabelObjects>/, () => '<LabelObjects>' + [
       ...(label.heading === 'CRATE LABEL' ? [
         ...nameLines.map((line, i) => object('CUSTOMER_' + i, line,
-          0.05 + i * 0.32, nameLines.length === 1 ? 0.64 : 0.32,
+          0.05 + i * 0.26, nameLines.length === 1 ? 0.52 : 0.26,
           nameLines.length === 1 ? 44 : 28, true, 0.10, 1.94)),
-        object('TAG', label.data.tag, 0.70, 0.10, 7, false),
+        object('TAG', label.data.tag, 0.58, 0.23, 24, true, 0.10, 1.94),
         // Handwritten counts intentionally do not depend on the print quantity.
         object('CRATE_COUNT', 'CRATE ____ OF ____', 0.81, 0.13, 9, true),
       ] : [

@@ -116,8 +116,8 @@ export default function LabelPrintingTestPage() {
           {(['CRATE LABEL'] as const).map(heading => (
             <div key={heading}>
               <div className="label-preview crate">
-                <div className="customer">{crateNameLines(data.customer).map((line, i) => <div key={i} style={{ fontSize: Math.min(38, 420 / Math.max(1, line.length)) }}>{line}</div>)}</div>
-                <span className="tag">{data.tag}</span>
+                <div className="customer">{crateNameLines(data.customer).map((line, i) => <div key={i} style={{ fontSize: Math.min(32, 420 / Math.max(1, line.length)) }}>{line}</div>)}</div>
+                <span className="tag" style={{ fontSize: Math.min(28, 420 / Math.max(1, data.tag.length)) }}>{data.tag}</span>
                 <div className="crate-count">CRATE ____ OF ____</div>
               </div>
               <p>1 copy</p>
@@ -141,7 +141,7 @@ export default function LabelPrintingTestPage() {
         .previews{display:flex;gap:24px;flex-wrap:wrap;margin-top:16px}.previews p{margin:6px 0}
         .label-preview{box-sizing:border-box;width:288px;height:144px;padding:7px 12px;background:white;color:black;border:1px solid #aaa;border-radius:5px;display:grid;grid-template-rows:26px 40px 32px 25px;font-family:Arial,sans-serif;overflow:hidden}
         .customer{font-weight:700;line-height:1.05;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}.tag{font-size:10px;white-space:nowrap;align-self:center}
-        .crate{grid-template-rows:1fr 15px 20px}.crate-count{font-size:14px;font-weight:700;align-self:end}
+        .crate{grid-template-rows:1fr 32px 20px}.crate .tag{font-weight:700;line-height:1}.crate-count{font-size:14px;font-weight:700;align-self:end}
         .notice{padding:12px;border:1px solid #b98532;border-radius:8px;margin:16px 0;overflow-wrap:anywhere}.muted{font-size:13px;opacity:.8}details{margin-top:20px}
       `}</style>
     </main>
