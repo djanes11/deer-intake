@@ -4,6 +4,7 @@ import { publicOrderPayment } from '@/lib/publicOrderPayment';
 import { specialtyMeatLbs } from '@/lib/specialtyYield';
 import React, { useEffect, useMemo, useRef } from 'react';
 import JsBarcode from 'jsbarcode';
+import { fitIntakePrint } from '@/lib/fitIntakePrint';
 import {
   hasSpecialtySelection,
   specialtyBreakdown,
@@ -421,7 +422,7 @@ const showSmsConsent = smsEnabled && truthy('Pref SMS','prefSMS');
     const t2 = setTimeout(drawAll, 200);
     const t3 = setTimeout(drawAll, 500);
 
-    const onBeforePrint = () => setTimeout(drawAll, 0);
+    const onBeforePrint = drawAll;
     const onVis = () => { if (document.visibilityState === 'visible') setTimeout(drawAll, 0); };
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeprint', onBeforePrint);
@@ -439,48 +440,13 @@ return () => {
   // one-page fit, no phantom last page
   useEffect(() => {
     const adjust = () => {
-      const pages = rootRef.current?.querySelectorAll<HTMLElement>('.printsheet .page');
-      if (!pages || !pages.length) return;
-
-      const first = pages[0];
-      if (first) {
-        const h0 = first.scrollHeight;
-        let mode: 't0' | 't1' | 't2' = 't0';
-        if (h0 > 980) mode = 't2';
-        else if (h0 > 940) mode = 't1';
-        (document.documentElement as any).dataset.tight = mode;
-      }
-      const MM_PER_IN = 25.4;
-      const DPI = 96;
-      const MARGIN_MM = 5;
-      const SAFETY_PX = 18;
-      const printable = Math.round(11 * DPI - 2 * MARGIN_MM * (DPI / MM_PER_IN)) - SAFETY_PX;
-
-      pages.forEach((p) => {
-        const page = p as HTMLElement;
-        page.style.setProperty('--print-scale', '1');
-        page.dataset.overflow = '0';
-      });
-
-      requestAnimationFrame(() => {
-        pages.forEach((p) => {
-          const page = p as HTMLElement;
-          const h = page.scrollHeight;
-          const needsShrink = h > printable;
-          const rawScale = needsShrink ? printable / h : 1;
-          const scale = Math.max(0.68, Math.min(1, Number(rawScale.toFixed(3))));
-
-          page.style.setProperty('--print-scale', String(scale));
-          page.dataset.overflow = scale < 0.999 ? '1' : '0';
-        });
-      });
-
+      if (rootRef.current && window.matchMedia('print').matches) fitIntakePrint(rootRef.current);
     };
     adjust();
     const t1 = setTimeout(adjust, 60);
     const t2 = setTimeout(adjust, 250);
     const t3 = setTimeout(adjust, 700);
-    const onBeforePrint = () => setTimeout(adjust, 0);
+    const onBeforePrint = adjust;
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeprint', onBeforePrint);
       return () => {
