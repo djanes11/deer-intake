@@ -468,70 +468,38 @@ return () => {
 
       {/* Row A */}
       <div className="row grid12 rowA">
-        <div className="col-3 box">
+        <div className="col-4 box">
           <div className="label">Tag #</div>
           <div className="val">
             <div data-barcode-wrap><svg data-barcode /></div>
             <div className="tagText">{tagKey}</div>
           </div>
         </div>
-        <div className="col-3 box">
+        <div className="col-4 box">
           <div className="label">Confirmation #</div>
           <div className="val" id="p_conf">
             {textVal('Confirmation #','Confirmation','Confirmation Number','confirmation','confirmationNumber')}
           </div>
         </div>
-        <div className="col-3 box">
+        <div className="col-4 box">
           <div className="label">Drop-off Date</div>
           <div className="val" id="p_drop">
             {textVal('Drop-off Date','Drop Off Date','Drop off Date','Date Dropped','Drop Date','dropoff','drop_off_date')}
-          </div>
-        </div>
-        <div className="col-3 box">
-          <div className="label">Price</div>
-          <div className="val">
-            <div className="splitPriceRow">
-              <div className="lhs">
-                Processing{processingOverride !== null ? <span style={{ fontWeight: 800, fontSize: 12 }}> (override)</span> : null}
-              </div>
-              <div className="money">{money(processingPrice)}</div>
-            </div>
-
-            <div className="splitPriceRow">
-              <div className="lhs">
-                Specialty{specialtyOverride !== null ? <span style={{ fontWeight: 800, fontSize: 12 }}> (override)</span> : null}
-              </div>
-              <div className="money">{money(specialtyPrice)}</div>
-            </div>
-            <div className="splitSep" />
-            <div className="splitPriceRow"><div className="lhs">Total</div><div className="moneyTotal">{money(totalPrice)}</div></div>
           </div>
         </div>
       </div>
 
       {/* Row B */}
       <div className="row grid12">
-        <div className="col-6 box">
+        <div className="col-12 box">
           <div className="label">Customer</div>
           <div className="val">
             <div>{textVal('Customer','Customer Name','customer','name')}</div>
-            <div>{textVal('Phone','Phone Number','phone','phoneNumber')}</div>
-            <div>{textVal('Email','email')}</div>
-          </div>
-        </div>
-        <div className="col-6 box">
-          <div className="label">Address</div>
-          <div className="val">
-            <div>{textVal('Address','address','street','street1')}</div>
-            <div>{[
-              textVal('City','city'),
-              textVal('State','state'),
-              textVal('Zip','Zip Code','zip','postal')
-            ].filter(Boolean).join(', ')}</div>
           </div>
         </div>
       </div>
 
+      <div className="cutSectionDivider" aria-hidden="true" />
       {/* Row C */}
       <div className="row grid12">
         <div className="col-4 box"><div className="label">County Killed</div><div className="val">{textVal('County Killed','County','county')}</div></div>
@@ -652,21 +620,24 @@ return () => {
         </div>
       ) : null}
 
-      {/* Row I */}
+      <div className="intakeBottom">
       <div className="row grid12">
-        <div className="col-12 box">
-          <div className="label">Contact Preference</div>
+        <div className="col-6 box contactBox">
+          <div className="label">Customer contact</div>
           <div className="val">
-            {contactPreferenceItems.length ? contactPreferenceItems.join(' | ') : 'Not selected'}
+            <div>{textVal('Phone','Phone Number','phone','phoneNumber')}</div>
+            <div>{textVal('Email','email')}</div>
+            <div>{textVal('Address','address','street','street1')}</div>
+            <div>{[textVal('City','city'), textVal('State','state'), textVal('Zip','Zip Code','zip','postal')].filter(Boolean).join(', ')}</div>
+            <div>Preferred contact: {contactPreferenceItems.length ? contactPreferenceItems.join(' | ') : 'Not selected'}</div>
           </div>
         </div>
-      </div>
-
-      {/* Row J */}
-      <div className="row grid12">
-        <div className="col-12 box paymentBox">
-          <div className="label">Payment Status</div>
+        <div className="col-6 box paymentBox">
+          <div className="label">Charges and payment</div>
           <div className="val paymentSummary">
+            <div className="splitPriceRow"><span>Processing{processingOverride !== null ? ' (override)' : ''}</span><span>{money(processingPrice)}</span></div>
+            <div className="splitPriceRow"><span>Specialty{specialtyOverride !== null ? ' (override)' : ''}</span><span>{money(specialtyPrice)}</span></div>
+            <div className="splitPriceRow"><span>Total</span><span>{money(totalPrice)}</span></div>
             <div><span className="check">{paidInFull ? CHK : BOX}</span> Paid in full</div>
             <div><span className="check">{paidProcessing ? CHK : BOX}</span> Processing paid — Due {money(processingDue)}</div>
             {hasSpecialty || specialtyPrice > 0 ? <div><span className="check">{paidSpecialty ? CHK : BOX}</span> Specialty paid — Due {money(specialtyDue)}</div> : null}
@@ -675,6 +646,7 @@ return () => {
       </div>
 
       <footer className="ftr">Processor intake sheet | Tag {tagKey}</footer>
+      </div>
     </div>
   );
 

@@ -2459,6 +2459,22 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
 /* Large, high-contrast shop copy. fitIntakePrint scales crowded sheets to
    Letter height without clipping notes or product instructions. */
 @media print {
+  /* Strip the website's outer card/frame, not the intake's instruction boxes. */
+  main:has(.printsheet),
+  .form-card:has(.printsheet),
+  .app-frame:has(.printsheet),
+  .print-only:has(.printsheet) {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+  }
+
   @page {
     size: letter portrait;
     margin: 5mm;
@@ -2475,6 +2491,9 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
 
   .printsheet .page {
     box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: var(--print-page-height, 0px) !important;
     width: 100% !important;
     width: calc(8.5in - 10mm) !important;
     max-width: none !important;
@@ -2667,5 +2686,18 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
   .printsheet .paymentBox,
   .printsheet .paymentBox * {
     font-weight: 400 !important;
+  }
+  .printsheet .page > * { flex-shrink: 0; }
+  .printsheet .cutSectionDivider {
+    height: 16px;
+    margin: 4px 0 10px;
+    border-bottom: 2px solid #555;
+  }
+  .printsheet .intakeBottom { margin-top: auto; padding-top: 16px; }
+  .printsheet .intakeBottom > .row { border-top: 1px solid #777; padding-top: 6px; }
+  .printsheet .intakeBottom .val { font-size: 16px !important; }
+  .printsheet .contactBox, .printsheet .contactBox .val {
+    background: #fff !important;
+    border: 0 !important;
   }
 }
