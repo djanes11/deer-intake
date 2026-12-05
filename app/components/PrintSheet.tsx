@@ -394,7 +394,6 @@ const contactPreferenceItems = [
   smsEnabled && truthy('Pref SMS','prefSMS') ? 'Text (SMS)' : null,
   truthy('Pref Call','prefCall') ? 'Phone Call' : null,
 ].filter(Boolean);
-const showSmsConsent = smsEnabled && truthy('Pref SMS','prefSMS');
 
   /* -------- barcode on every copy -------- */
   useEffect(() => {
@@ -540,6 +539,15 @@ return () => {
         <div className="col-4 box"><div className="label">Process Type</div><div className="val">{textVal('Process Type','processType','process_type')}</div></div>
       </div>
 
+      {hasNotes ? (
+        <div className="row grid12 meat-row">
+          <div className="col-12 box attentionBox notesBox">
+            <div className="label notesHeading">READ BEFORE CUTTING — CUSTOMER NOTES</div>
+            <div className="val attentionValue notesValue">{notesText}</div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Row D: Hind | Front (with None, roast derives from count) */}
       <div className="row grid12 meat-row">
         <div className="col-6 box">
@@ -602,16 +610,6 @@ return () => {
         </div>
       ) : null}
 
-      {/* Row G */}
-      {hasNotes ? (
-        <div className="row grid12 meat-row">
-          <div className="col-12 box attentionBox notesBox">
-            <div className="label">Notes</div>
-            <div className="val attentionValue notesValue">{notesText}</div>
-          </div>
-        </div>
-      ) : null}
-
       {hasWebbs ? (
         <div className="row grid12 meat-row">
           <div className="col-3 box attentionBox webbsFlagBox">
@@ -663,30 +661,16 @@ return () => {
           </div>
         </div>
       </div>
-      {showSmsConsent ? (
-        <div className="row grid12">
-          <div className="col-12 box">
-            <div className="label">Consent</div>
-            <div className="val">
-              <div><span className="check">{truthy('SMS Consent','smsConsent','consentSMS') ? CHK : BOX}</span> I consent to receive informational SMS</div>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {/* Row J */}
       <div className="row grid12">
-        <div className="col-6 box attentionBox paymentBox">
+        <div className="col-12 box attentionBox paymentBox">
           <div className="label">Payment Status</div>
           <div className="val attentionValue paymentSummary">
             <div><strong className="check">{paidInFull ? CHK : BOX}</strong> Paid in full</div>
             <div><strong className="check">{paidProcessing ? CHK : BOX}</strong> Processing paid — Due {money(processingDue)}</div>
             {hasSpecialty || specialtyPrice > 0 ? <div><strong className="check">{paidSpecialty ? CHK : BOX}</strong> Specialty paid — Due {money(specialtyDue)}</div> : null}
           </div>
-        </div>
-        <div className="col-6 box">
-          <div className="label">Signature (on pickup)</div>
-          <div className="val signatureLine"></div>
         </div>
       </div>
 
