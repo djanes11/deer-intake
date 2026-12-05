@@ -1,7 +1,7 @@
 /** Measure at the fixed Letter-page width after print styles are active. */
 export function fitIntakePrint(root: HTMLElement) {
   const pages = Array.from(root.querySelectorAll<HTMLElement>('.page'));
-  const printableHeight = Math.floor(11 * 96 - 10 * 96 / 25.4 - 18);
+  const printableHeight = Math.floor(11 * 96 - 10 * 96 / 25.4 - 4);
   for (const page of pages) {
     page.style.setProperty('--print-scale', '1');
     page.style.setProperty('--print-page-height', '0px');

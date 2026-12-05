@@ -447,12 +447,16 @@ return () => {
     const t3 = setTimeout(adjust, 700);
     const onBeforePrint = adjust;
     if (typeof window !== 'undefined') {
+      const printMedia = window.matchMedia('print');
+      const onPrintMedia = (event: MediaQueryListEvent) => { if (event.matches) adjust(); };
+      printMedia.addEventListener('change', onPrintMedia);
       window.addEventListener('beforeprint', onBeforePrint);
       return () => {
         clearTimeout(t1);
         clearTimeout(t2);
         clearTimeout(t3);
         window.removeEventListener('beforeprint', onBeforePrint);
+        printMedia.removeEventListener('change', onPrintMedia);
       };
     }
     return () => {
@@ -502,9 +506,8 @@ return () => {
       <div className="cutSectionDivider" aria-hidden="true" />
       {/* Row C */}
       <div className="row grid12">
-        <div className="col-4 box"><div className="label">County Killed</div><div className="val">{textVal('County Killed','County','county')}</div></div>
-        <div className="col-4 box"><div className="label">Sex</div><div className="val">{textVal('Sex','Deer Sex','sex')}</div></div>
-        <div className="col-4 box"><div className="label">Process Type</div><div className="val">{textVal('Process Type','processType','process_type')}</div></div>
+        <div className="col-6 box"><div className="label">Sex</div><div className="val">{textVal('Sex','Deer Sex','sex')}</div></div>
+        <div className="col-6 box"><div className="label">Process Type</div><div className="val">{textVal('Process Type','processType','process_type')}</div></div>
       </div>
 
       {hasNotes ? (

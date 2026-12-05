@@ -2493,7 +2493,8 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
-    min-height: var(--print-page-height, 0px) !important;
+    /* Anchor to Letter paper even if beforeprint fires before print media activates. */
+    min-height: var(--print-page-height, calc(11in - 10mm - 4px)) !important;
     width: 100% !important;
     width: calc(8.5in - 10mm) !important;
     max-width: none !important;
