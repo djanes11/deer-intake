@@ -2700,6 +2700,16 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
   .printsheet .intakeBottom { margin-top: auto; padding-top: 16px; }
   .printsheet .intakeBottom > .row { border-top: 1px solid #777; padding-top: 6px; }
   .printsheet .intakeBottom .val { font-size: 16px !important; }
+  .printsheet .cuttingDetails .val {
+    font-size: 25px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    color: #000 !important;
+  }
+  .printsheet .cuttingDetails .label {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+  }
   .printsheet .contactBox, .printsheet .contactBox .val {
     background: #fff !important;
     border: 0 !important;

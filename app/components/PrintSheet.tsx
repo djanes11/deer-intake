@@ -503,7 +503,7 @@ return () => {
       ) : null}
 
       {/* Row D: Hind | Front (with None, roast derives from count) */}
-      <div className="row grid12 meat-row">
+      <div className="row grid12 meat-row cuttingDetails">
         <div className="col-6 box">
           <div className="label">Hind Quarter</div>
           <div className="val cutSummary">
@@ -520,7 +520,7 @@ return () => {
 
       {/* Row E */}
       {meatDetailFields.length ? (
-        <div className="row grid12 meat-row">
+        <div className="row grid12 meat-row cuttingDetails">
           {meatDetailFields.map((field) => (
             <div key={field.label} className={`${printColClass(meatDetailFields.length)} box`}>
               <div className="label">{field.label}</div>
@@ -532,7 +532,7 @@ return () => {
 
       {/* Row: Backstrap */}
       {backstrapFields.length ? (
-        <div className="row grid12 meat-row">
+        <div className="row grid12 meat-row cuttingDetails">
           {backstrapFields.map((field) => (
             <div key={field.label} className={`${printColClass(backstrapFields.length)} box`}>
               <div className="label">{field.label}</div>
