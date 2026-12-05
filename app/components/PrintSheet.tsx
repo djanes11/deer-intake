@@ -664,12 +664,12 @@ return () => {
 
       {/* Row J */}
       <div className="row grid12">
-        <div className="col-12 box attentionBox paymentBox">
+        <div className="col-12 box paymentBox">
           <div className="label">Payment Status</div>
-          <div className="val attentionValue paymentSummary">
-            <div><strong className="check">{paidInFull ? CHK : BOX}</strong> Paid in full</div>
-            <div><strong className="check">{paidProcessing ? CHK : BOX}</strong> Processing paid — Due {money(processingDue)}</div>
-            {hasSpecialty || specialtyPrice > 0 ? <div><strong className="check">{paidSpecialty ? CHK : BOX}</strong> Specialty paid — Due {money(specialtyDue)}</div> : null}
+          <div className="val paymentSummary">
+            <div><span className="check">{paidInFull ? CHK : BOX}</span> Paid in full</div>
+            <div><span className="check">{paidProcessing ? CHK : BOX}</span> Processing paid — Due {money(processingDue)}</div>
+            {hasSpecialty || specialtyPrice > 0 ? <div><span className="check">{paidSpecialty ? CHK : BOX}</span> Specialty paid — Due {money(specialtyDue)}</div> : null}
           </div>
         </div>
       </div>

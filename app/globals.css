@@ -2658,4 +2658,14 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
     border: 0 !important;
     background: #fff !important;
   }
+  .printsheet .paymentBox,
+  .printsheet .paymentBox .val {
+    background: #fff !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .printsheet .paymentBox,
+  .printsheet .paymentBox * {
+    font-weight: 400 !important;
+  }
 }
