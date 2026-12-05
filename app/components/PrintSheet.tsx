@@ -503,13 +503,13 @@ return () => {
         </div>
       </div>
 
-      <div className="cutSectionDivider" aria-hidden="true" />
       {/* Row C */}
       <div className="row grid12">
         <div className="col-6 box"><div className="label">Sex</div><div className="val">{textVal('Sex','Deer Sex','sex')}</div></div>
         <div className="col-6 box"><div className="label">Process Type</div><div className="val">{textVal('Process Type','processType','process_type')}</div></div>
       </div>
 
+      <div className="cutSectionDivider" aria-hidden="true" />
       {hasNotes ? (
         <div className="row grid12 meat-row">
           <div className="col-12 box attentionBox notesBox">
