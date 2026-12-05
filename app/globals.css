@@ -2694,7 +2694,7 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
   .printsheet .page > * { flex-shrink: 0; }
   .printsheet .cutSectionDivider {
     height: 16px;
-    margin: 4px 0 10px;
+    margin: 8px 0 22px;
     border-bottom: 2px solid #555;
   }
   .printsheet .intakeBottom { margin-top: auto; padding-top: 16px; }
