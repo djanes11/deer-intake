@@ -472,34 +472,17 @@ return () => {
 
       {/* Row A */}
       <div className="row grid12 rowA">
-        <div className="col-4 box">
+        <div className="col-6 box">
           <div className="label">Tag #</div>
           <div className="val">
             <div data-barcode-wrap><svg data-barcode /></div>
             <div className="tagText">{tagKey}</div>
           </div>
         </div>
-        <div className="col-4 box">
-          <div className="label">Confirmation #</div>
-          <div className="val" id="p_conf">
-            {textVal('Confirmation #','Confirmation','Confirmation Number','confirmation','confirmationNumber')}
-          </div>
-        </div>
-        <div className="col-4 box">
-          <div className="label">Drop-off Date</div>
-          <div className="val" id="p_drop">
-            {textVal('Drop-off Date','Drop Off Date','Drop off Date','Date Dropped','Drop Date','dropoff','drop_off_date')}
-          </div>
-        </div>
-      </div>
-
-      {/* Row B */}
-      <div className="row grid12">
-        <div className="col-12 box">
-          <div className="label">Customer</div>
-          <div className="val">
-            <div>{textVal('Customer','Customer Name','customer','name')}</div>
-          </div>
+        <div className="col-6 box identitySummary">
+          <div className="identityLine"><span className="label">Customer</span><span className="identityValue">{textVal('Customer','Customer Name','customer','name')}</span></div>
+          <div className="identityLine"><span className="label">Confirmation #</span><span className="identityValue" id="p_conf">{textVal('Confirmation #','Confirmation','Confirmation Number','confirmation','confirmationNumber')}</span></div>
+          <div className="identityLine"><span className="label">Drop-off Date</span><span className="identityValue" id="p_drop">{textVal('Drop-off Date','Drop Off Date','Drop off Date','Date Dropped','Drop Date','dropoff','drop_off_date')}</span></div>
         </div>
       </div>
 
@@ -628,6 +611,7 @@ return () => {
         <div className="col-6 box contactBox">
           <div className="label">Customer contact</div>
           <div className="val">
+            <div>{textVal('Customer','Customer Name','customer','name')}</div>
             <div>{textVal('Phone','Phone Number','phone','phoneNumber')}</div>
             <div>{textVal('Email','email')}</div>
             <div>{textVal('Address','address','street','street1')}</div>

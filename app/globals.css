@@ -2458,6 +2458,9 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
 
 /* Large, high-contrast shop copy. fitIntakePrint scales crowded sheets to
    Letter height without clipping notes or product instructions. */
+.printsheet .identitySummary { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.printsheet .identityLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.printsheet .identityValue { font-size: var(--ps-fs-base); line-height: 1.15; overflow-wrap: anywhere; min-width: 0; }
 @media print {
   /* Strip the website's outer card/frame, not the intake's instruction boxes. */
   main:has(.printsheet),
