@@ -306,6 +306,7 @@ function OvernightIntakePage() {
   const [cutOptions, setCutOptions] = useState(normalizeCutOptionSettings({}));
   const [webbsEnabled, setWebbsEnabled] = useState(true);
   const [smsEnabled, setSmsEnabled] = useState(true);
+  const [phoneCallEnabled, setPhoneCallEnabled] = useState(true);
   const [stateFormType, setStateFormType] = useState<StateFormType>('indiana');
   const [publicCopy, setPublicCopy] = useState<PublicCopySettings>({
     homeHeadline: 'Professional wild game processing, with a cleaner customer experience.',
@@ -409,6 +410,7 @@ function OvernightIntakePage() {
           setIntakeEnabled(!!j?.settings?.public_intake_enabled);
           setWebbsEnabled(j?.settings?.features?.webbsEnabled !== false);
           setSmsEnabled(j?.settings?.features?.smsEnabled !== false);
+          setPhoneCallEnabled(j?.settings?.features?.phoneCallEnabled !== false);
           setStateFormType((j?.settings?.stateFormType as StateFormType) || 'indiana');
           setPublicCopy(j?.settings?.publicCopy || publicCopy);
           if (j?.settings?.banner_enabled && j?.settings?.banner_message) {
@@ -675,6 +677,7 @@ function OvernightIntakePage() {
         setCutOptions(normalizeCutOptionSettings(j?.settings?.cutOptions));
         setWebbsEnabled(j?.settings?.features?.webbsEnabled !== false);
         setSmsEnabled(j?.settings?.features?.smsEnabled !== false);
+          setPhoneCallEnabled(j?.settings?.features?.phoneCallEnabled !== false);
         setStateFormType((j?.settings?.stateFormType as StateFormType) || 'indiana');
         setPublicCopy(j?.settings?.publicCopy || publicCopy);
       })
@@ -763,6 +766,7 @@ function OvernightIntakePage() {
     const nameError = publicIntakeNameError(job.customer);
     if (nameError) e.customer = nameError;
     if (!is10Digits(job.phone)) e.phone = 'Phone must be 10 digits';
+    if (job.prefCall && !phoneCallEnabled) e.email = 'Phone-call updates are no longer offered. Choose email or text under Contact Preference.';
     if (job.prefEmail && !job.email?.trim()) e.email = 'Email is required when email updates are selected';
     if (requiresHuntingLicense && !job.huntingLicenseNumber?.trim()) e.huntingLicenseNumber = 'Hunting License # is required';
     if (!job.address?.trim()) e.address = 'Address is required';
@@ -2005,10 +2009,10 @@ function OvernightIntakePage() {
                         <span>Text (SMS)</span>
                       </label>
                     ) : null}
-                    <label className="chk">
+                    {phoneCallEnabled ? <label className="chk">
                       <input type="radio" name="preferred-contact-public" checked={!!job.prefCall} onChange={() => setContactMethod('call')} disabled={locked} />
                       <span>Phone Call</span>
-                    </label>
+                    </label> : null}
                   </div>
                   {job.prefEmail ? (
                     <div style={{ marginTop: 12 }}>

@@ -477,6 +477,7 @@ function IntakePage() {
   const [webbsEnabled, setWebbsEnabled] = useState(true);
   const [scanEnabled, setScanEnabled] = useState(true);
   const [smsEnabled, setSmsEnabled] = useState(true);
+  const [phoneCallEnabled, setPhoneCallEnabled] = useState(true);
   const [cutOptions, setCutOptions] = useState(normalizeCutOptionSettings({}));
   const [stateFormType, setStateFormType] = useState<StateFormType>('indiana');
   const [identifierSettings, setIdentifierSettings] = useState(() => identifierSettingsFromPublicCopy(null));
@@ -538,6 +539,7 @@ function IntakePage() {
           setSpecialtyCatalog(j?.settings?.features?.specialtyEnabled === false ? [] : normalizeSpecialtyCatalog(j?.settings?.specialtyCatalog, j?.settings));
           setWebbsEnabled(j?.settings?.features?.webbsEnabled !== false);
           setSmsEnabled(j?.settings?.features?.smsEnabled !== false);
+          setPhoneCallEnabled(j?.settings?.features?.phoneCallEnabled !== false);
           setCutOptions(normalizeCutOptionSettings(j?.settings?.cutOptions));
           setStateFormType((j?.settings?.stateFormType as StateFormType) || 'indiana');
           setIdentifierSettings(identifierSettingsFromPublicCopy(j?.settings?.publicCopy));
@@ -2405,15 +2407,15 @@ useEffect(() => {
                     <span>Text (SMS)</span>
                   </label>
                 ) : null}
-                <label className="chk contactChoice">
+                {(phoneCallEnabled || job.prefCall) ? <label className="chk contactChoice">
                   <input
                     type="radio"
                     name="preferred-contact-staff"
-                    checked={!!job.prefCall}
+                    checked={!!job.prefCall} disabled={!phoneCallEnabled}
                     onChange={() => setContactMethod('call')}
                   />
-                  <span>Phone Call</span>
-                </label>
+                  <span>Phone Call{!phoneCallEnabled ? ' (saved preference)' : ''}</span>
+                </label> : null}
               </div>
             </div>
 

@@ -1,4 +1,5 @@
 import { specialtyQuantityError } from '@/lib/specialtyYield';
+import { phoneCallPreferenceError } from '@/lib/contactPreference';
 import { normalizeAddOnCatalog, normalizeProcessCatalog, resolveProcessType, processTypeAllowedForSex } from '@/lib/processorCatalog';
 import type { PublicSiteSettings } from '@/lib/siteSettings';
 import { normalizeWebbsOrderItems, normalizeWebbsAllocations, webbsOrderTotalLbs } from '@/lib/webbs';
@@ -14,6 +15,8 @@ export function publicIntakeInput(raw: Record<string, any>, settings: PublicSite
   const job: Record<string, any> = {};
   for (const key of TEXT_FIELDS) job[key] = String(raw[key] ?? '').trim();
   for (const key of ['prefEmail', 'prefSMS', 'prefCall', 'smsConsent']) job[key] = raw[key] === true;
+  const contactError = phoneCallPreferenceError(settings.features.phoneCallEnabled, job.prefCall);
+  if (contactError) throw new Error(contactError);
   for (const area of ['hind', 'front']) {
     const label = area === 'hind' ? 'Hind' : 'Front';
     job[area] = Object.fromEntries(['Steak', 'Roast', 'Grind', 'None'].map((cut) => [

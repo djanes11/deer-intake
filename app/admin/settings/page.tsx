@@ -99,6 +99,7 @@ type SiteSettings = {
   publicCopy: PublicCopySettings;
   features?: {
     plan: 'basic' | 'texting' | 'custom';
+    phoneCallEnabled?: boolean;
     smsEnabled: boolean;
     webbsEnabled: boolean;
     scanEnabled: boolean;
@@ -1321,6 +1322,11 @@ export default function AdminSettingsPage() {
             }}
           >
             <div style={{ fontWeight: 900, color: '#0f172a' }}>Shop Workflow</div>
+            <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: 800, color: '#0f172a' }}>
+              <input type="checkbox" checked={s.features?.phoneCallEnabled !== false} onChange={e => setS({ ...s, features: { ...(s.features || { plan: 'basic', smsEnabled: false, webbsEnabled: false, scanEnabled: true, capeScanEnabled: true, specialtyEnabled: true }), phoneCallEnabled: e.target.checked } })} />
+              Offer phone calls as a contact preference
+            </label>
+            <div style={{ fontSize: 13, color: '#475569' }}>Turn off to offer email and enabled text updates on new intakes. Existing phone-call preferences remain visible so those customers are not missed.</div>
             <div style={{ fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
               Turn off scan-based workflow parts that this processor will not use. Staff can still update deer manually from intake and search.
             </div>

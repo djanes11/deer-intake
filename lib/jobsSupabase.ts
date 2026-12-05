@@ -26,6 +26,7 @@ import {
 import { normalizeWebbsAllocations, normalizeWebbsOrderItems, normalizeWebbsOrderStyle } from '@/lib/webbs';
 import { calcProcessingPrice, SitePricing } from '@/lib/pricing';
 import { getPublicSiteSettings, normalizeProcessorFeatures } from '@/lib/siteSettings';
+import { phoneCallPreferenceError } from '@/lib/contactPreference';
 import { getDefaultProcessorContext, type ProcessorContext } from '@/lib/processorContext';
 import { makePendingPublicTag } from '@/lib/publicIntakeSafety';
 import { identifierSettingsFromPublicCopy, normalizeConfirmationInput, validateConfirmation, validateTag } from '@/lib/identifiers';
@@ -2400,6 +2401,8 @@ export async function saveJob(job: Partial<Job>, options?: { processorContext?: 
     effectiveJob = { ...effectiveJob, confirmation };
   }
 
+  const contactError = phoneCallPreferenceError(settings.features.phoneCallEnabled, effectiveJob.prefCall, existingJob?.prefCall);
+  if (contactError) throw new JobWriteError(contactError);
   const saveStamp = nowIso();
   const normalizePickedUpTrack = (
     statusValue: any,

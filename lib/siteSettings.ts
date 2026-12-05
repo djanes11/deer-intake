@@ -45,6 +45,7 @@ export type PublicBrandingSettings = {
 
 export type ProcessorFeatureSettings = {
   plan: 'basic' | 'texting' | 'custom';
+  phoneCallEnabled?: boolean;
   smsEnabled: boolean;
   webbsEnabled: boolean;
   scanEnabled: boolean;
@@ -133,6 +134,7 @@ export function normalizeProcessorFeatures(raw: any): ProcessorFeatureSettings {
   if (plan === 'basic') {
     return {
       plan,
+      phoneCallEnabled: raw?.phoneCallEnabled !== false,
       smsEnabled: false,
       webbsEnabled: false,
       scanEnabled: raw?.scanEnabled !== false,
@@ -143,6 +145,7 @@ export function normalizeProcessorFeatures(raw: any): ProcessorFeatureSettings {
   if (plan === 'texting') {
     return {
       plan,
+      phoneCallEnabled: raw?.phoneCallEnabled !== false,
       smsEnabled: true,
       webbsEnabled: false,
       scanEnabled: raw?.scanEnabled !== false,
@@ -152,6 +155,7 @@ export function normalizeProcessorFeatures(raw: any): ProcessorFeatureSettings {
   }
   return {
     plan,
+    phoneCallEnabled: raw?.phoneCallEnabled !== false,
     smsEnabled: true,
     webbsEnabled: raw?.webbsEnabled !== false,
     scanEnabled: raw?.scanEnabled !== false,

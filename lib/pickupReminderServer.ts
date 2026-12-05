@@ -21,7 +21,9 @@ export function pickupPreviews(rows: Record<string, any>[], settings: any, today
   return groupPickupReminders(rows).map(({ identity, ...group }) => {
     const message = pickupReminderMessage({ identity, ...group }, String(settings.branding.name), String(settings.branding.phoneDisplay || ''));
     let blocked = group.reason;
-    if (group.channel === 'call') blocked = 'Prefers a phone call — use the call list.';
+    if (group.channel === 'call') blocked = settings.features.phoneCallEnabled === false
+      ? 'Saved phone-call preference. Contact this customer manually; calls are disabled for new intakes.'
+      : 'Prefers a phone call — use the call list.';
     if (group.lastContact && shopDate(group.lastContact) >= today) blocked = 'Already contacted today. Check the existing notification before sending another.';
     if (group.channel === 'sms') {
       const gate = canSendSmsTo(group.destination);
