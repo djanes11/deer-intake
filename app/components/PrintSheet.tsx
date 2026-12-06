@@ -494,7 +494,7 @@ return () => {
 
       <div className="cutSectionDivider" aria-hidden="true" />
       {hasNotes ? (
-        <div className="row grid12 meat-row">
+        <div className="row grid12 meat-row notesRow">
           <div className="col-12 box attentionBox notesBox">
             <div className="label notesHeading">READ BEFORE CUTTING — CUSTOMER NOTES</div>
             <div className="val attentionValue notesValue">{notesText}</div>

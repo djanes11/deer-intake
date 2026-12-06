@@ -2664,6 +2664,7 @@ a[x-apple-data-detectors], a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"] 
     padding: 0 !important;
     background: #fff !important;
   }
+  .printsheet .notesRow { margin-bottom: 0.5in !important; }
   .printsheet .notesBox .notesHeading {
     font-size: 17px !important;
     font-weight: 900 !important;
