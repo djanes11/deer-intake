@@ -96,6 +96,7 @@ async function confirmationExists(
 ) {
   const supabase = getSupabaseServer();
   const processor = await getProcessorContextForHostname(hostname);
+  if (!processor.id) throw new Error('Shop unavailable');
   const candidates = confirmationSearchCandidates(confirmation, settings);
   if (!candidates.length) return false;
 
@@ -120,8 +121,9 @@ export async function POST(req: NextRequest) {
   }
 
   const hostname = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
-  const settings = await getPublicSiteSettings(hostname);
   const processor = await getProcessorContextForHostname(hostname);
+  if (!processor.id) return json({ ok: false, error: 'This shop is temporarily unavailable. Please try again shortly.' }, 503);
+  const settings = await getPublicSiteSettings(hostname);
   if (!settings.public_intake_enabled) {
     return json(
       {

@@ -176,25 +176,29 @@ export async function getDefaultProcessorContext(): Promise<ProcessorContext> {
 }
 
 export async function getProcessorContextForHostname(hostname?: string | null): Promise<ProcessorContext> {
-  return getProcessorContextForHostnameByType(hostname, 'public');
+  return getProcessorContextForHostnameByType(hostname, 'public', false);
 }
 
 export async function getProcessorContextForHostnameByType(
   hostname?: string | null,
-  type: 'public' | 'staff' = 'public'
+  type: 'public' | 'staff' = 'public',
+  allowDefault = true
 ): Promise<ProcessorContext> {
   const normalized = normalizeHostname(hostname);
-  if (!normalized) return getEnvDefaultProcessorContext();
+  if (!normalized) return allowDefault ? getEnvDefaultProcessorContext() : { id: null, slug: '' };
+  if (!allowDefault && process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1'].includes(normalized)) {
+    return getEnvDefaultProcessorContext();
+  }
 
   const now = Date.now();
-  const cacheKey = `${type}:${normalized}`;
+  const cacheKey = `${type}:${allowDefault}:${normalized}`;
   const cached = hostnameCache.get(cacheKey);
   if (cached && cached.expiresAt > now) {
     return cached.ctx;
   }
 
   const supabase = createSupabaseAdmin();
-  if (!supabase) return getEnvDefaultProcessorContext();
+  if (!supabase) return allowDefault ? getEnvDefaultProcessorContext() : { id: null, slug: '' };
 
   try {
     const { data, error } = await supabase
@@ -211,10 +215,10 @@ export async function getProcessorContextForHostnameByType(
       return ctx;
     }
   } catch (error) {
-    console.warn('Processor hostname lookup failed; falling back to default slug.', error);
+    console.warn('Processor hostname lookup failed.', error);
   }
 
-  const fallback = await getEnvDefaultProcessorContext();
+  const fallback = allowDefault ? await getEnvDefaultProcessorContext() : { id: null, slug: '' };
   hostnameCache.set(cacheKey, { ctx: fallback, expiresAt: now + 30_000 });
   return fallback;
 }

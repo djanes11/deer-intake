@@ -22,7 +22,7 @@ import type {
   NotificationTemplateSet,
   ProcessTypeCatalogItem,
 } from '@/lib/processorCatalog';
-import { getDefaultProcessorContext, getProcessorContextForHostname, type ProcessorContext } from '@/lib/processorContext';
+import { getDefaultProcessorContext, getProcessorContextForHostnameByType, type ProcessorContext } from '@/lib/processorContext';
 import { normalizeStateFormType } from '@/lib/stateforms/catalog';
 import type { StateFormType } from '@/lib/stateforms/types';
 
@@ -367,7 +367,7 @@ export async function getPublicSiteSettings(
     const processor = processorOverride
       ? processorOverride
       : requestHostname
-      ? await getProcessorContextForHostname(requestHostname)
+      ? await getProcessorContextForHostnameByType(requestHostname)
       : await getDefaultProcessorContext();
     const cacheKey = siteSettingsCacheKey(processor);
     const now = Date.now();

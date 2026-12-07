@@ -1,4 +1,5 @@
 import { run as runNeedsTagQueue } from './needs-tag-queue.test.ts';
+import { run as runSecurityHardening } from './security-hardening.test.ts';
 import { run as runIntakeHistory } from './intake-history.test.ts';
 import { run as runReportActions } from './report-actions.test.ts';
 import { run as runPickupReminders } from './pickup-reminders.test.ts';
@@ -25,6 +26,7 @@ import { run as runTagCorrection } from './tag-correction.test.ts';
 import { run as runCheckinEmail } from './checkin-email.test.ts';
 
 const suites = [
+  ['security hardening', runSecurityHardening],
   ['public intake browser history', runIntakeHistory],
   ['report buttons and navigation', runReportActions],
   ['combined pickup reminders', runPickupReminders],

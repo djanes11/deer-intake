@@ -142,6 +142,7 @@ async function handle(
 
   const supabase = getSupabaseServer();
   const processor = await getProcessorContextForHostname(hostname);
+  if (!processor.id) return { ok: false, error: 'This shop is temporarily unavailable. Please try again shortly.' };
 
   // 0) Private token link from customer notifications. This opens one specific deer
   // without asking customers to retype a long confirmation number.

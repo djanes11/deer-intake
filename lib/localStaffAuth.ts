@@ -49,7 +49,7 @@ export async function createLocalStaffSession(input: { username: string; passwor
   const userResp = await supabase
     .from('staff_local_users')
     .select('id,processor_id,username,password_hash,role,active,must_change_password,processors!inner(id,slug,active)')
-    .ilike('username', username)
+    .ilike('username', username.replace(/[\\%_]/g, '\\$&'))
     .maybeSingle();
   if (userResp.error) throw userResp.error;
   const localUser: any = userResp.data;

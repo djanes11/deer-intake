@@ -102,7 +102,8 @@ export function chunks<T>(items: T[], size: number) {
 }
 
 export function loadPdfTemplate(relativePath: string) {
-  const formPath = path.join(process.cwd(), relativePath);
+  if (!/^public\/forms\/[^/\\]+\.pdf$/.test(relativePath)) throw new Error('Invalid PDF template path');
+  const formPath = path.join(process.cwd(), 'public', 'forms', path.basename(relativePath));
   return fs.readFileSync(formPath);
 }
 

@@ -12,11 +12,12 @@
     "@supabase/supabase-js": "^2.83.0",
     "@types/jsbarcode": "^3.11.4",
     "jsbarcode": "^3.12.3",
-    "next": "^16.1.7",
+    "next": "^16.5.1",
+    "nodemailer": "^10.6.4",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.4.296",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "twilio": "^5.10.2"
   },
   "devDependencies": {
@@ -27,7 +28,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^17.2.3",
-    "nodemailer": "^7.0.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

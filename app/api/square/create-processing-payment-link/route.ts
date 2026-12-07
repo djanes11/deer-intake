@@ -52,6 +52,9 @@ export async function POST(req: NextRequest) {
 
     const hostname = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
     const processor = await getProcessorContextForHostname(hostname);
+    if (!processor.id) {
+      return NextResponse.json({ ok: false, error: 'This shop is temporarily unavailable. Please try again shortly.' }, { status: 503 });
+    }
     const supabase = getSupabaseServer();
 
     let jobQuery = supabase

@@ -18,7 +18,7 @@ export function rateLimit(ip: string, key: string, limit = 20, windowMs = 60_000
   return { allowed: true, remaining: limit - b.count, resetAt: b.resetAt };
 }
 
-export async function sharedRateLimit(ip: string, key: string, limit = 20, windowMs = 60_000) {
+export async function sharedRateLimit(ip: string, key: string, limit = 20, windowMs = 60_000, requireShared = false) {
   try {
     const supabase = getSupabaseServer();
     const payload = {
@@ -42,5 +42,6 @@ export async function sharedRateLimit(ip: string, key: string, limit = 20, windo
     // Fall back to in-memory limiter if the shared limiter is not configured yet.
   }
 
+  if (requireShared) throw new Error('Shared rate limiter unavailable');
   return rateLimit(ip, key, limit, windowMs);
 }
