@@ -1,9 +1,38 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
-import { isProtectedStaffPath, staffLoginUrl } from '../lib/staffRouteAccess.ts';
+import { isProtectedStaffPath, staffLoginUrl, safeStaffDestination } from '../lib/staffRouteAccess.ts';
 
 export async function run() {
+  for (const unsafe of [null, '', 'https://outside.invalid', '//outside.invalid', '/\\outside.invalid',
+    'javascript:alert(1)', 'data:text/html,test', '/\n/outside.invalid', '/folder/..//outside.invalid',
+    '/%2foutside.invalid', '/%5coutside.invalid', '/%0a/outside.invalid']) {
+    assert.equal(safeStaffDestination(unsafe), '/', String(unsafe));
+  }
+  for (const safe of ['/', '/reports/print-queue', '/intake?tag=0370992', '/search?q=Jane%20Doe#results', '/reports?next=https%3A%2F%2Foutside.invalid']) {
+    assert.equal(safeStaffDestination(safe), safe);
+  }
+  // Render each actual auth page with a malicious next parameter and verify the
+  // value used by redirects, reset emails, and navigation links is sanitized.
+  for (const page of ['login', 'account', 'forgot-password', 'reset-password']) {
+    for (const destination of ['https://outside.invalid/landing', '/reports/print-queue']) {
+      const memoValues: any[] = [];
+      const compiled = ts.transpileModule(fs.readFileSync(`app/staff/${page}/page.tsx`, 'utf8'), {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX },
+      }).outputText;
+      const deps: Record<string, any> = {
+        react: { useMemo: (fn: any) => { const value = fn(); memoValues.push(value); return value; }, useState: (initial: any) => [initial, () => {}], useEffect: () => {} },
+        'next/navigation': { useRouter: () => ({}), useSearchParams: () => new URLSearchParams({ next: destination }) },
+        'next/link': { default: 'a' },
+        'react/jsx-runtime': { jsx: () => null, jsxs: () => null },
+        '@/lib/supabaseBrowser': {}, '@/lib/staffRouteAccess': { safeStaffDestination },
+      };
+      const exports: any = {};
+      new Function('require', 'exports', compiled)((name: string) => { assert.ok(name in deps, name); return deps[name]; }, exports);
+      exports.default();
+      assert.equal(memoValues[0], destination.startsWith('/') ? destination : '/', `${page} redirect`);
+    }
+  }
   for (const path of ['/intake','/search','/scan','/butcher/intake','/reports/print-queue','/admin/settings','/staff/team']) {
     assert.equal(isProtectedStaffPath(path, true), true);
   }

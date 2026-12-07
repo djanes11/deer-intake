@@ -3,11 +3,12 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getSupabaseBrowser } from '@/lib/supabaseBrowser';
+import { safeStaffDestination } from '@/lib/staffRouteAccess';
 
 export default function StaffAccountPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = useMemo(() => searchParams.get('next') || '/', [searchParams]);
+  const next = useMemo(() => safeStaffDestination(searchParams.get('next')), [searchParams]);
   const force = useMemo(() => searchParams.get('force') === '1', [searchParams]);
   const [identifier, setIdentifier] = useState('');
   const [authType, setAuthType] = useState<'supabase' | 'local' | 'none'>('none');

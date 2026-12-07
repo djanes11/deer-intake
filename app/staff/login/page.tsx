@@ -4,13 +4,14 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getSupabaseBrowser } from '@/lib/supabaseBrowser';
+import { safeStaffDestination } from '@/lib/staffRouteAccess';
 
 const ADMIN_HOSTNAME = (process.env.NEXT_PUBLIC_ADMIN_HOSTNAME || 'admin.wildgamebutcherboard.com').trim().toLowerCase();
 
 export default function StaffLoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = useMemo(() => searchParams.get('next') || '/', [searchParams]);
+  const next = useMemo(() => safeStaffDestination(searchParams.get('next')), [searchParams]);
   const [mode, setMode] = useState<'admin' | 'staff'>('admin');
   const [isAdminHost, setIsAdminHost] = useState(false);
   const [email, setEmail] = useState('');

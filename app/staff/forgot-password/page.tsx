@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { FormEvent, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getSupabaseBrowser } from '@/lib/supabaseBrowser';
+import { safeStaffDestination } from '@/lib/staffRouteAccess';
 
 export default function ForgotPasswordPage() {
   const searchParams = useSearchParams();
-  const next = useMemo(() => searchParams.get('next') || '/', [searchParams]);
+  const next = useMemo(() => safeStaffDestination(searchParams.get('next')), [searchParams]);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');

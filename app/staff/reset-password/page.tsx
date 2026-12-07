@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getSupabaseBrowser } from '@/lib/supabaseBrowser';
+import { safeStaffDestination } from '@/lib/staffRouteAccess';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = useMemo(() => searchParams.get('next') || '/', [searchParams]);
+  const next = useMemo(() => safeStaffDestination(searchParams.get('next')), [searchParams]);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [ready, setReady] = useState(false);
