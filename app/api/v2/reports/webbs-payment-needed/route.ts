@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 import { NextResponse } from 'next/server';
 import { listWebbsProcessingPaymentNeeded, markWebbsProcessingPaid } from '@/lib/jobsSupabase';
-import { requireProcessorPermission } from '@/lib/staffPermissions';
+import { hasProcessorPermission, requireProcessorPermission } from '@/lib/staffPermissions';
 import { writeAuditEntry } from '@/lib/auditLog';
 
 export async function GET(req: Request) {
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     if (denied) return denied;
 
     const result = await listWebbsProcessingPaymentNeeded({ processorContext: processor });
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json({ ...result, canUpdate: !!processor && hasProcessorPermission(processor, 'edit_jobs') }, { status: 200 });
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: String(err?.message || err) }, { status: 500 });
   }

@@ -274,7 +274,7 @@ function BalanceListRow({ row, idx }: { row: BalanceRow; idx: number }) {
         <div style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>
           <div style={{ fontSize: 22, fontWeight: 950, color: '#166534' }}>{money(total)}</div>
           {row.tag ? (
-            <Link href={`/intake/${encodeURIComponent(row.tag)}`} style={{ fontSize: 13, fontWeight: 800 }}>
+            <Link href={`/intake?tag=${encodeURIComponent(row.tag)}`} style={{ fontSize: 13, fontWeight: 800 }}>
               Open Intake
             </Link>
           ) : null}

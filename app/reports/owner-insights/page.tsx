@@ -294,7 +294,7 @@ export default async function OwnerInsightsPage() {
                     <div style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>
                       <div style={{ fontSize: 22, fontWeight: 950, color: '#9a3412' }}>{fmtHours(row.processingHours)}</div>
                       {row.tag ? (
-                        <Link href={`/intake/${encodeURIComponent(row.tag)}`} style={{ fontSize: 13, fontWeight: 800 }}>
+                        <Link href={`/intake?tag=${encodeURIComponent(row.tag)}`} style={{ fontSize: 13, fontWeight: 800 }}>
                           Open Intake
                         </Link>
                       ) : null}
@@ -349,7 +349,7 @@ export default async function OwnerInsightsPage() {
                     <div style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>
                       <div style={{ fontSize: 22, fontWeight: 950, color: '#166534' }}>{fmtDays(row.readyDays)}</div>
                       {row.tag ? (
-                        <Link href={`/intake/${encodeURIComponent(row.tag)}`} style={{ fontSize: 13, fontWeight: 800 }}>
+                        <Link href={`/intake?tag=${encodeURIComponent(row.tag)}`} style={{ fontSize: 13, fontWeight: 800 }}>
                           Open Intake
                         </Link>
                       ) : null}

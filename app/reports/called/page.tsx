@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { searchJobs, patchJob } from '@/lib/api';
 import { PICKUP_SORT_COLUMNS, sortPickupRows, processingPaymentLabel, type PickupSortKey } from '@/lib/pickupQueueSort';
 import { formatDisplayDateTime, shopDate } from '@/lib/dateFormat';
@@ -345,6 +346,13 @@ function PaymentBadge({ row }: { row: Row }) {
 }
 
 export default function CalledPickupQueue() {
+  return <Suspense fallback={<main className="app-frame">Loading pickup queue...</main>}><CalledPickupContent /></Suspense>;
+}
+
+function CalledPickupContent() {
+  const params = useSearchParams();
+  const linkedTrack = params.get('track');
+  const linkedTag = params.get('tag')?.trim() || '';
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string>();
@@ -370,12 +378,16 @@ export default function CalledPickupQueue() {
   const [specialtyPaymentMethod, setSpecialtyPaymentMethod] = useState<'cash' | 'card' | 'check' | 'other'>('cash');
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const track = params.get('track');
+    const track = linkedTrack;
     if (track === 'meat' || track === 'cape' || track === 'webbs') {
       setTrackFilter(track);
+      setSelectedKey(linkedTag ? `${linkedTag}|${track}` : '');
+    } else {
+      setTrackFilter('all');
+      setSelectedKey('');
     }
-  }, []);
+    setSearch(linkedTag);
+  }, [linkedTrack, linkedTag]);
 
   const summary = useMemo(() => {
     const openRows = rows.filter((row) => !row.pickedUp);
@@ -462,11 +474,6 @@ export default function CalledPickupQueue() {
 
   const canUpdate = staffRole === 'admin' || staffRole === 'staff';
   const gridCols = '80px minmax(180px, 1.5fr) 85px 140px 70px 125px 155px 140px 115px 75px 85px';
-
-  function openIntake(tag: string) {
-    const url = canUpdate ? `/intake?tag=${encodeURIComponent(tag)}` : `/intake/${encodeURIComponent(tag)}`;
-    window.open(url, '_blank', 'noopener');
-  }
 
   return (
     <main className="app-frame">
@@ -798,7 +805,7 @@ export default function CalledPickupQueue() {
                       href={canUpdate ? `/intake?tag=${encodeURIComponent(r.tag)}` : `/intake/${encodeURIComponent(r.tag)}`}
                       target="_blank"
                       rel="noopener"
-                      onClick={(e) => { e.stopPropagation(); openIntake(r.tag); }}
+                      onClick={(e) => e.stopPropagation()}
                     >
                       {r.tag || '-'}
                     </a>
@@ -853,7 +860,7 @@ export default function CalledPickupQueue() {
           <div className="toolbar-actions">
             <button
               className="btn secondary small"
-              disabled={!canUpdate || !selected || busy === `paid:${selected?.tag}:processing` || selected?.track !== 'meat' || selected?.procDue <= 0}
+              disabled={!canUpdate || !selected || !!busy || selected?.track !== 'meat' || selected?.procDue <= 0}
               title={!canUpdate ? 'Only Staff or Admin can record processing payments.' : undefined}
               onClick={async () => {
                 if (!selected) return;
@@ -884,7 +891,7 @@ export default function CalledPickupQueue() {
 
             <button
               className="btn secondary small"
-              disabled={!canUpdate || !selected || busy === `paid:${selected?.tag}:specialty` || selected?.track !== 'meat' || selected?.specDue <= 0}
+              disabled={!canUpdate || !selected || !!busy || selected?.track !== 'meat' || selected?.specDue <= 0}
               title={!canUpdate ? 'Only Staff or Admin can record specialty payments.' : undefined}
               onClick={async () => {
                 if (!selected) return;
@@ -915,7 +922,7 @@ export default function CalledPickupQueue() {
 
             <button
               className="btn small"
-              disabled={!canUpdate || !selected || busy === `pu:${selected?.tag}:${selected?.track}` || !!selected?.pickedUp}
+              disabled={!canUpdate || !selected || !!busy || !!selected?.pickedUp}
               title={!canUpdate ? 'Only Staff or Admin can mark items picked up.' : undefined}
               onClick={async () => {
                 if (!selected) return;
@@ -923,6 +930,8 @@ export default function CalledPickupQueue() {
                 try {
                   await markPickedUp(selected.tag, selected.track, pickedUpByInput, pickupNotesInput);
                   await load();
+                } catch (error: any) {
+                  setErr(error?.message || 'Pickup could not be saved. Reload this queue and try again.');
                 } finally {
                   setBusy('');
                 }

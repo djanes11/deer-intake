@@ -54,6 +54,7 @@ export default function WebbsPaymentsPage() {
   const [busyKey, setBusyKey] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [canUpdate, setCanUpdate] = useState(false);
 
   const load = async () => {
     setError('');
@@ -63,6 +64,7 @@ export default function WebbsPaymentsPage() {
       const json = await readJson(r);
       if (!r.ok || json?.ok === false) throw new Error(json?.error || `HTTP ${r.status}`);
       setRows(Array.isArray(json.rows) ? json.rows : []);
+      setCanUpdate(json.canUpdate === true);
     } catch (err: any) {
       setError(String(err?.message || err));
     } finally {
@@ -85,7 +87,7 @@ export default function WebbsPaymentsPage() {
 
   const markPaid = async (row: WebbsPaymentRow, method: PaymentMethod) => {
     const tag = String(row.tag || '').trim();
-    if (!tag) return;
+    if (!tag || !canUpdate || busyKey) return;
     if (row.needsPriceReview) {
       setError('Set the processing price before marking this Webbs order paid.');
       return;
@@ -180,7 +182,7 @@ export default function WebbsPaymentsPage() {
           <div style={{ display: 'grid' }}>
             {rows.map((row, idx) => {
               const identity = row.tag || row.confirmation || row.id;
-              const openHref = row.requiresTag ? '/overnight/review' : `/intake/${encodeURIComponent(row.tag)}`;
+              const openHref = row.requiresTag ? '/overnight/review' : `${canUpdate ? '/intake?tag=' : '/intake/'}${encodeURIComponent(row.tag)}`;
               return (
                 <div
                   key={row.id || identity}
@@ -232,7 +234,8 @@ export default function WebbsPaymentsPage() {
                         key={method}
                         className="btn"
                         type="button"
-                        disabled={!!busyKey || row.needsPriceReview}
+                        disabled={!canUpdate || !!busyKey || row.needsPriceReview}
+                        title={!canUpdate ? 'Only Staff or Admin can record payments.' : undefined}
                         onClick={() => markPaid(row, method)}
                       >
                         {busyKey === `${row.tag}:${method}` ? 'Saving...' : `Paid ${methodLabel(method)}`}

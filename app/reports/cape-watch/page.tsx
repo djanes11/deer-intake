@@ -125,6 +125,7 @@ function CapeSection({
   nextStep,
   showContactAction = false,
   showPickupAction = false,
+  canUpdate = false,
 }: {
   title: string;
   description: string;
@@ -136,6 +137,7 @@ function CapeSection({
   nextStep: string;
   showContactAction?: boolean;
   showPickupAction?: boolean;
+  canUpdate?: boolean;
 }) {
   return (
     <section className={`cape-section cape-section-${tone}`}>
@@ -168,7 +170,7 @@ function CapeSection({
                 const ageAt = dateForRow(row);
                 const tag = String(row.tag || '').trim();
                 const hasRealTag = !!tag && !tag.toUpperCase().startsWith('PENDING-');
-                const intakeHref = hasRealTag ? `/intake/${encodeURIComponent(tag)}` : '/overnight/review';
+                const intakeHref = hasRealTag ? `${canUpdate ? '/intake?tag=' : '/intake/'}${encodeURIComponent(tag)}` : '/overnight/review';
                 const intakeLabel = hasRealTag ? 'Open Intake' : 'Review Public Intake';
                 return (
                   <tr key={row.id} className={idx % 2 ? 'alt' : ''}>
@@ -187,10 +189,10 @@ function CapeSection({
                       <div className="row-actions">
                         <Link className="btn small" href={intakeHref} style={{ textDecoration: 'none' }}>{intakeLabel}</Link>
                         {showContactAction ? (
-                          <Link className="btn secondary small" href="/reports/contact-watch" style={{ textDecoration: 'none' }}>Contact</Link>
+                          <Link className="btn secondary small" href={`/reports/contact-watch?track=cape&tag=${encodeURIComponent(tag)}`} style={{ textDecoration: 'none' }}>Contact</Link>
                         ) : null}
                         {showPickupAction ? (
-                          <Link className="btn secondary small" href="/reports/called?track=cape" style={{ textDecoration: 'none' }}>Pickup</Link>
+                          <Link className="btn secondary small" href={`/reports/called?track=cape&tag=${encodeURIComponent(tag)}`} style={{ textDecoration: 'none' }}>Pickup</Link>
                         ) : null}
                       </div>
                     </td>
@@ -212,6 +214,7 @@ export default async function CapeWatchPage() {
   }
 
   const processor = access.processor;
+  const canUpdate = access.platformAdmin || processor.role === 'admin' || processor.role === 'staff';
 
   if (!SUPABASE_URL || !SERVICE_KEY) {
     return (
@@ -302,6 +305,7 @@ export default async function CapeWatchPage() {
       ) : (
         <div className="cape-sections">
           <CapeSection
+            canUpdate={canUpdate}
             title="Needs Cape Work"
             description="Cape orders that are not marked finished yet."
             rows={workRows}
@@ -312,6 +316,7 @@ export default async function CapeWatchPage() {
             nextStep="Finish cape work"
           />
           <CapeSection
+            canUpdate={canUpdate}
             title="Contact Customer"
             description="Finished capes without a confirmed customer contact."
             rows={contactRows}
@@ -323,6 +328,7 @@ export default async function CapeWatchPage() {
             showContactAction
           />
           <CapeSection
+            canUpdate={canUpdate}
             title="Waiting For Pickup"
             description="Customer has been contacted, but the cape is still here."
             rows={pickupRows}

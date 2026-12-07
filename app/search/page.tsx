@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import PrintSheet from '@/app/components/PrintSheet';
 import SmallLabelControls from '@/app/components/SmallLabelControls';
 import ThermalLabelSheet, { canPrintCapeLabel, type ThermalLabelPrintMode } from '@/app/components/ThermalLabelSheet';
@@ -126,6 +126,13 @@ const DETAIL_TABS: Array<{ key: SearchDetailTab; label: string }> = [
 ];
 
 export default function SearchPage() {
+  return <Suspense fallback={<main className="app-frame">Loading search...</main>}><SearchContent /></Suspense>;
+}
+
+function SearchContent() {
+  const searchParams = useSearchParams();
+  const linkedQuery = searchParams.get('q') || '';
+  useEffect(() => { setQ(linkedQuery); }, [linkedQuery]);
   const router = useRouter();
 
   const [q, setQ] = useState('');

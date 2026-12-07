@@ -215,7 +215,9 @@ function buildWatchRows(rows: Row[], failures: Map<string, string>, webbsEnabled
   return out.sort((a, b) => (ageDays(b.readyAt) || 0) - (ageDays(a.readyAt) || 0));
 }
 
-export default async function ContactWatchPage() {
+export default async function ContactWatchPage({ searchParams }: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const access = await requireReportAccess('view');
   if (!access.ok) {
     return <ReportAccessDenied title="Needs Contact" error={access.error} />;
@@ -268,7 +270,12 @@ export default async function ContactWatchPage() {
     }
   }
 
-  const watchRows = buildWatchRows((rows || []) as Row[], failures, webbsEnabled);
+  const params = await searchParams;
+  const selectedTag = typeof params?.tag === 'string' ? params.tag.trim() : '';
+  const selectedTrack = typeof params?.track === 'string' ? params.track : '';
+  const watchRows = buildWatchRows((rows || []) as Row[], failures, webbsEnabled).filter(row =>
+    (!selectedTag || row.tag === selectedTag) && (!selectedTrack || row.track === selectedTrack)
+  );
   const missingContact = watchRows.filter((row) => row.contactMethod === 'Missing').length;
   const failedText = watchRows.filter((row) => !!row.lastFailure).length;
   const old3 = watchRows.filter((row) => (ageDays(row.readyAt) || 0) >= 3).length;
@@ -287,6 +294,13 @@ export default async function ContactWatchPage() {
           <Link href="/search" className="btn" style={{ textDecoration: 'none' }}>Open Search</Link>
         </div>
       </section>
+
+      {selectedTag || selectedTrack ? (
+        <div className="card" style={{ padding: 12 }}>
+          Showing {selectedTrack || 'all tracks'}{selectedTag ? ` for tag ${selectedTag}` : ''}.{' '}
+          <Link href="/reports/contact-watch">Show all customers needing contact</Link>
+        </div>
+      ) : null}
 
       {error ? (
         <div className="err">Load failed: {String(error.message || error)}</div>
@@ -336,7 +350,7 @@ export default async function ContactWatchPage() {
                 {watchRows.map((row, idx) => {
                   const tag = String(row.tag || '').trim();
                   const hasRealTag = !!tag && !tag.toUpperCase().startsWith('PENDING-');
-                  const intakeHref = hasRealTag ? `/intake/${encodeURIComponent(tag)}` : '/overnight/review';
+                  const intakeHref = hasRealTag ? `${canUpdate ? '/intake?tag=' : '/intake/'}${encodeURIComponent(tag)}` : '/overnight/review';
                   const intakeLabel = hasRealTag ? 'Open Intake' : 'Review Public Intake';
                   return (
                     <tr key={`${row.id}-${row.track}`} style={{ borderTop: '1px solid #e5e7eb', background: idx % 2 ? '#fbfdff' : '#fff' }}>

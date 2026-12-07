@@ -6,7 +6,8 @@ import { normalizePublicIntakeName, publicIntakeNameError } from '@/lib/publicIn
 import { publicOrderPayment } from '@/lib/publicOrderPayment';
 import SpecialtyQuantityFields from '@/app/components/SpecialtyQuantityFields';
 import { specialtyTakeHomeLbs, specialtyMeatLbs, specialtyQuantityError } from '@/lib/specialtyYield';
-import { Fragment, useCallback, useEffect, useMemo, useState, Suspense } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react';
+import { createIntakeHistory } from '@/lib/intakeHistory';
 import PrintSheet from '@/app/components/PrintSheet';
 import { Hint } from '@/app/intake/overnight/_ux_upgrades';
 import { lookupUniqueZipByCity } from '@/app/lib/cityZip';
@@ -381,6 +382,40 @@ function OvernightIntakePage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [stepIdx, setStepIdx] = useState(0);
+  const [historyReady, setHistoryReady] = useState(false);
+  const [catalogReady, setCatalogReady] = useState(false);
+  const intakeHistory = useRef<ReturnType<typeof createIntakeHistory<IntakeDraft>> | null>(null);
+  type IntakeDraft = {
+    job: Job; zipDirty: boolean; locked: boolean; showThanks: boolean;
+    savedConfirmation: string; savedPublicToken: string; savedPayment: Record<string, any> | null;
+  };
+  useEffect(() => {
+    const navigation = createIntakeHistory<IntakeDraft>(window, 5, {
+      restore(draft) {
+        if (!draft.job || typeof draft.job !== 'object') return;
+        setJob(draft.job);
+        setZipDirty(!!draft.zipDirty);
+        setLocked(!!draft.locked);
+        setShowThanks(!!draft.showThanks);
+        setSavedConfirmation(draft.savedConfirmation || '');
+        setSavedPublicToken(draft.savedPublicToken || '');
+        setSavedPayment(draft.savedPayment || null);
+        setBalanceUnavailable(!!draft.locked && !draft.savedPayment);
+      },
+      step: setStepIdx,
+      navigate() {
+        setErrors({}); setMsg('');
+        setSpecialtyModalOpen(false); setWebbsModalOpen(false);
+      },
+    });
+    intakeHistory.current = navigation;
+    setHistoryReady(true);
+    return () => { navigation.dispose(); intakeHistory.current = null; };
+  }, []);
+  useEffect(() => {
+    if (!historyReady) return;
+    intakeHistory.current?.save({ job, zipDirty, locked, showThanks, savedConfirmation, savedPublicToken, savedPayment });
+  }, [historyReady, job, zipDirty, locked, showThanks, savedConfirmation, savedPublicToken, savedPayment]);
 
   const steps = [
     { key: 'customer', title: 'Customer' },
@@ -411,6 +446,7 @@ function OvernightIntakePage() {
           setWebbsEnabled(j?.settings?.features?.webbsEnabled !== false);
           setSmsEnabled(j?.settings?.features?.smsEnabled !== false);
           setPhoneCallEnabled(j?.settings?.features?.phoneCallEnabled !== false);
+          setCatalogReady(true);
           setStateFormType((j?.settings?.stateFormType as StateFormType) || 'indiana');
           setPublicCopy(j?.settings?.publicCopy || publicCopy);
           if (j?.settings?.banner_enabled && j?.settings?.banner_message) {
@@ -645,12 +681,12 @@ function OvernightIntakePage() {
   }, [specialtyEnabled]);
 
   useEffect(() => {
-    if (!job.sex || !job.processType) return;
+    if (!catalogReady || locked || !job.sex || !job.processType) return;
     const match = availableProcessCatalog.find((item) => item.name === job.processType || item.slug === String(job.processType || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));
     if (match) return;
     setJob((prev) => ({ ...prev, processType: '', processTypeSlug: null, processTypeRequiresCape: null }));
     setErrors((prev) => ({ ...prev, processType: 'Choose a process type allowed for that deer sex' }));
-  }, [availableProcessCatalog, job.sex, job.processType]);
+  }, [catalogReady, locked, availableProcessCatalog, job.sex, job.processType]);
 
   useEffect(() => {
     setJob((p) => {
@@ -824,7 +860,7 @@ function OvernightIntakePage() {
   const compactRequiredList = stepIdx > 0 && currentStepMissing.length > 3;
 
   const goNext = () => {
-    if (locked) return;
+    if (locked || busy || !historyReady) return;
     setMsg('');
     const e = validateStep(step.key);
     setErrors(e);
@@ -833,19 +869,19 @@ function OvernightIntakePage() {
       focusFirstError(e);
       return;
     }
-    setStepIdx((i) => Math.min(i + 1, steps.length - 1));
+    intakeHistory.current?.go(Math.min(stepIdx + 1, steps.length - 1));
     scrollPageTop();
   };
 
   const goBack = () => {
-    if (locked) return;
+    if (locked || busy || !historyReady) return;
     setMsg('');
-    setStepIdx((i) => Math.max(i - 1, 0));
+    intakeHistory.current?.go(Math.max(stepIdx - 1, 0));
     scrollPageTop();
   };
 
   const onSave = async () => {
-    if (locked) return;
+    if (locked || busy || !historyReady) return;
     setMsg('');
     if (!intakeEnabled) {
       setMsg(closureMessage || 'Public intake is currently unavailable.');
@@ -924,6 +960,11 @@ function OvernightIntakePage() {
       }
       const nextConfirmation = String(res?.confirmation || res?.job?.confirmation || job.confirmation || '').trim();
       const nextPublicToken = String(res?.publicToken || res?.job?.publicToken || '').trim();
+      intakeHistory.current?.complete({
+        job: { ...job, confirmation: nextConfirmation || job.confirmation }, zipDirty,
+        locked: true, showThanks: true, savedConfirmation: nextConfirmation,
+        savedPublicToken: nextPublicToken, savedPayment: res.job || null,
+      });
       setSavedPayment(res.job || null);
       setBalanceUnavailable(!res.job);
       if (nextConfirmation) {
@@ -1188,8 +1229,8 @@ function OvernightIntakePage() {
                 type="button"
                 className={`stepChip ${state}`}
                 onClick={() => {
-                  if (locked || idx > stepIdx) return;
-                  setStepIdx(idx);
+                  if (locked || busy || !historyReady || idx > stepIdx) return;
+                  intakeHistory.current?.go(idx);
                   setMsg('');
                 }}
                 disabled={locked || idx > stepIdx}
