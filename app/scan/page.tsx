@@ -6,11 +6,14 @@ import Link from 'next/link';
 import ButcherOverlay from '@/app/components/ButcherOverlay';
 import { normalizeCutOptionSettings, type CutOptionSettings } from '@/lib/cutOptions';
 import { useScanner } from '@/lib/useScanner';
+import { printProcessingCrates } from '@/lib/processingCrates';
 
 type AnyRec = Record<string, any>;
 
 export default function ScanPage() {
   const [lastTag, setLastTag] = useState('');
+  const [crateWarnings, setCrateWarnings] = useState<string[]>([]);
+  const pendingTags = React.useRef(new Set<string>());
   const [status, setStatus] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [manualTag, setManualTag] = useState('');
   const [manualBusy, setManualBusy] = useState(false);
@@ -326,7 +329,8 @@ export default function ScanPage() {
       return;
     }
     const tag = String(code || '').trim();
-    if (!tag) return;
+    if (!tag || pendingTags.current.has(tag)) return;
+    pendingTags.current.add(tag);
     requestScanFullscreen();
     setLastTag(tag);
 
@@ -339,9 +343,14 @@ export default function ScanPage() {
       next = String(res?.nextStatus || res?.next || '').trim();
       progressedField = String(res?.progressedField || '').trim();
       progressedJob = res?.job ?? null; // progressJob may return updated job
+      printProcessingCrates(tag, res)?.catch(() => {
+        setCrateWarnings(previous => previous.includes(tag) ? previous : [...previous, tag]);
+      });
     } catch {
       setStatus({ kind: 'err', text: `Tag ${tag}: progress failed.` });
       return;
+    } finally {
+      pendingTags.current.delete(tag);
     }
 
     const overlayFromProgress = progressedJob ? normalizeToggles(jobToCanon(progressedJob, tag)) : null;
@@ -420,6 +429,13 @@ export default function ScanPage() {
 
   return (
     <main className="app-frame" style={{ maxWidth: 980 }}>
+      {crateWarnings.length > 0 && (
+        <div role="alert" style={{ position: 'fixed', bottom: 12, right: 12, zIndex: 1100, maxWidth: 'min(480px, 94vw)', padding: 14, borderRadius: 10, background: '#fff0be', color: '#432800', boxShadow: '0 2px 12px #0005' }}>
+          <strong>Check crate labels for tag {crateWarnings[0]}.</strong> Processing started, but printing was not confirmed.
+          Check the 550 and print queue before reprinting missing labels manually. Do not rescan to print.
+          <button type="button" className="btn" style={{ marginLeft: 8 }} onClick={() => setCrateWarnings(previous => previous.slice(1))}>Dismiss</button>
+        </div>
+      )}
       <section className="app-hero">
         <div className="app-hero-grid">
           <div style={{ display: 'grid', gap: 10 }}>

@@ -1,7 +1,7 @@
 import { smallLabelTemplate } from '@/lib/smallLabelTemplate';
 
 export type SmallLabelData = { customer: string; tag: string; phone: string };
-export type SmallLabelSettings = { printer: string; roll: 'Left' | 'Right'; packages: 2 | 3; cratePrinter?: string };
+export type SmallLabelSettings = { printer: string; roll: 'Left' | 'Right'; packages: 2 | 3; cratePrinter?: string; autoPrintCrates?: boolean };
 export type SmallLabel = { heading: 'MEAT TAG' | 'CRATE LABEL'; data: SmallLabelData };
 export type LabelPrinter = { name: string; modelName?: string; isConnected: boolean; isLocal: boolean; isTwinTurbo: boolean };
 export type SmallLabelFramework = {
@@ -17,7 +17,8 @@ export const defaultSmallLabelSettings: SmallLabelSettings = { printer: '', roll
 export function readSmallLabelSettings(): SmallLabelSettings {
   try {
     const value = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-    return { printer: String(value.printer || ''), roll: value.roll === 'Right' ? 'Right' : 'Left', packages: value.packages === 3 ? 3 : 2, ...(value.cratePrinter ? { cratePrinter: String(value.cratePrinter) } : {}) };
+    return { printer: String(value.printer || ''), roll: value.roll === 'Right' ? 'Right' : 'Left', packages: value.packages === 3 ? 3 : 2,
+      ...(value.cratePrinter ? { cratePrinter: String(value.cratePrinter), autoPrintCrates: value.autoPrintCrates === true } : {}) };
   } catch { return { ...defaultSmallLabelSettings }; }
 }
 export function saveSmallLabelSettings(settings: SmallLabelSettings) {
@@ -137,6 +138,9 @@ export async function sendSmallLabelSet(sdk: SmallLabelFramework, settings: Smal
   const printerName = settings.cratePrinter && labels.every(label => label.heading === 'CRATE LABEL') ? settings.cratePrinter : settings.printer;
   const printer = (await smallLabelPrinters(sdk)).find(p => p.name === printerName);
   if (!printer) throw new Error('The selected label printer is not connected. Check Printer setup.');
+  if (settings.autoPrintCrates && settings.cratePrinter && printer.isTwinTurbo && labels.every(label => label.heading === 'CRATE LABEL')) {
+    throw new Error('Select a DYMO 550 for crate labels in Printer Setup.');
+  }
   const prepared = labels.map(smallLabelXml);
   // All labels must render successfully before any paper is sent.
   for (const xml of prepared) await withLabelTimeout(sdk.renderLabelAsync(xml, '', printerName), 'DYMO could not preview the small label. Nothing was sent.');

@@ -51,7 +51,7 @@ export default function LabelPrintingTestPage() {
     if (!found.length) throw new Error('No connected Twin Turbo or DYMO 550 found. Check the USB connection and DYMO service on this computer.');
     const twin = found.find(p => p.isTwinTurbo);
     if (!settings.printer && twin) updateSettings({ printer: twin.name });
-    setMessage('Printers found. Select the normal Twin Turbo or temporary crate printer, then print one sample label.');
+    setMessage('Printers found. Select the Twin Turbo or a DYMO 550 crate printer, then print one sample label.');
   }
   async function loadJob() {
     // Clear any previous customer first so failed searches cannot print stale data.
@@ -96,12 +96,17 @@ export default function LabelPrintingTestPage() {
         <div className="options">
           <label>Small-label roll<select value={settings.roll} onChange={event => updateSettings({ roll: event.target.value as 'Left' | 'Right' })}><option>Left</option><option>Right</option></select></label>
         </div>
-        <label>Temporary crate printer<select value={settings.cratePrinter || ''} onChange={event => updateSettings({ cratePrinter: event.target.value })}>
+        <label>Crate printer (DYMO 550)<select value={settings.cratePrinter || ''} onChange={event => updateSettings({ cratePrinter: event.target.value, autoPrintCrates: false })}>
           <option value="">Use normal Twin Turbo</option>
           {settings.cratePrinter && !printers.some(p => p.name === settings.cratePrinter) ? <option value={settings.cratePrinter}>{settings.cratePrinter} (saved; connection not checked)</option> : null}
           {printers.filter(p => !p.isTwinTurbo).map(p => <option key={p.name} value={p.name}>{p.name}</option>)}
         </select></label>
-        <p>This sends only crate labels to the 550 on this computer. Antler tags still use the normal Twin Turbo. When finished, select “Use normal Twin Turbo” above. The 550 needs compatible authentic DYMO 30336 labels.</p>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <input type="checkbox" style={{ width: 20, height: 20 }} disabled={!settings.cratePrinter}
+            checked={!!settings.autoPrintCrates} onChange={event => updateSettings({ autoPrintCrates: event.target.checked })} />
+          Automatically print 2 crate labels when a scan starts Processing
+        </label>
+        <p>Select a 550 to enable automatic printing in this browser. Changing the crate printer turns it off. Manual crate labels also use the selected 550. Antler tags stay on the Twin Turbo.</p>
         <button type="button" disabled={(!settings.printer && !settings.cratePrinter) || uncertain} onClick={() => void run(() => print('test'))}>Print 1 sample crate label</button>
       </fieldset>
       <fieldset disabled={busy}>
@@ -129,7 +134,7 @@ export default function LabelPrintingTestPage() {
           <button type="button" disabled={(!settings.printer && !settings.cratePrinter) || uncertain} onClick={() => void run(() => print('package'))}>1 crate label only</button>
         </div>
       </fieldset>
-      <div role="status" aria-live="polite" className="notice">{busy ? 'Working…' : message || 'Ready to connect. No labels print until you choose a print button.'}</div>
+      <div role="status" aria-live="polite" className="notice">{busy ? 'Working…' : message || 'Use Find printers to check this computer’s connection.'}</div>
       {uncertain ? <button disabled={busy} type="button" onClick={() => { setUncertain(false); setMessage('Use the individual buttons to print only missing labels.'); }}>I checked the labels and print queue — unlock printing</button> : null}
       <details><summary>If the printer connection fails</summary><p>This must run on the computer attached to the Twin Turbo. DYMO Connect’s local service must be running. If you see the earlier SSL or framework error, the connection still needs repair on that computer; this page does not bypass it. No browser print dialog is used.</p><a href="https://github.com/dymosoftware/dymo-connect-framework" target="_blank" rel="noreferrer">Official DYMO connection support</a></details>
       <style jsx>{`

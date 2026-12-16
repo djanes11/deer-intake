@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { buildSmallLabelSet, smallLabelXml, smallLabelData, sendSmallLabelSet, UncertainLabelPrintError, type SmallLabelFramework } from '../lib/smallLabelPrinting.ts';
 import { isProtectedStaffPath } from '../lib/staffRouteAccess.ts';
+import { printProcessingCrates } from '../lib/processingCrates.ts';
 
 export async function run() {
   const data = smallLabelData({ customer_name: 'Anne & O\'Connor <Jr>', tag: '10001', phone: '(555) 555-0100' });
@@ -35,6 +36,45 @@ export async function run() {
   assert.throws(() => buildSmallLabelSet({ ...data, customer: '' }, 2));
   assert.throws(() => buildSmallLabelSet(data, 20 as 2));
   assert.equal(isProtectedStaffPath('/staff/label-printing', true), true);
+  const originals = ['window', 'localStorage', 'fetch'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
+  try {
+    const settings = { printer: 'Twin', cratePrinter: 'Floor', packages: 3, autoPrintCrates: false };
+    const printed: string[] = [];
+    let connected = true;
+    const sdk: SmallLabelFramework = {
+      init: cb => cb(),
+      getPrintersAsync: async () => [
+        { name: 'Floor', modelName: 'DYMO LabelWriter 550', isConnected: connected, isLocal: true, isTwinTurbo: false },
+        { name: 'Twin', isConnected: true, isLocal: true, isTwinTurbo: true },
+      ],
+      renderLabelAsync: async () => 'png',
+      createLabelWriterPrintParamsXml: params => { assert.equal(params.copies, 1); return ''; },
+      printLabelAsync: async (printer, _, xml) => {
+        assert.equal(printer, 'Floor'); assert.match(xml, /CRATE_COUNT/);
+        printed.push(xml.includes('<Text>0370992</Text>') ? '0370992' : '10001');
+      },
+    };
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => JSON.stringify(settings) } });
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: { dymo: { label: { framework: sdk } } } });
+    globalThis.fetch = async () => new Response('{}');
+    const start = { ok: true, progressedField: 'status', nextStatus: 'Processing', job: data };
+    assert.equal(printProcessingCrates(data.tag, start), undefined);
+    settings.autoPrintCrates = true;
+    for (const change of [{ ok: false }, { nextStatus: null }, { nextStatus: 'Finished' }, { progressedField: 'caping_status', nextStatus: 'Caped' }]) {
+      assert.equal(printProcessingCrates(data.tag, { ...start, ...change }), undefined);
+    }
+    await assert.rejects(printProcessingCrates('wrong', start)!, /verify/);
+    connected = false;
+    await assert.rejects(printProcessingCrates(data.tag, start)!, /not connected/);
+    connected = true;
+    await Promise.all([printProcessingCrates(data.tag, start), printProcessingCrates('0370992', { ...start, job: { ...data, tag: '0370992' } })]);
+    assert.deepEqual(printed, ['10001','10001','0370992','0370992']);
+  } finally {
+    for (const [key, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
   // A temporary crate printer must not alter the saved Twin Turbo or roll.
   for (const temporary of [true, false]) {
     let sent = 0;
